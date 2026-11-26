@@ -4,7 +4,7 @@
 
 Built for **Toggle Wars 2026 (Track 04 — Flagsmith Agent Skills)**.
 
-- **Demo Video (< 3 min):** [Demo Video (link pending upload)](<!-- TODO: Add unlisted YouTube/Loom demo video URL -->)
+- **Demo Video (2m44s < 3 min):** [`demo/flagsmith-why-demo.mp4`](demo/flagsmith-why-demo.mp4) (generated from live terminal runs via [`demo/record_demo.py`](demo/record_demo.py); preview frame: [`demo/preview_card_frame.png`](demo/preview_card_frame.png))
 
 ---
 
