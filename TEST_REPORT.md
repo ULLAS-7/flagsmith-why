@@ -47,8 +47,8 @@ Valid skill: flagsmith-why
   - Antigravity (`.agents/skills/flagsmith-why`) and Claude Code (`.claude/skills/flagsmith-why`) portability via `npx skills add` + 3 live qualitative evaluations.
   - Benchmark executed in both conditions (`bench/results/20261126T005849Z/` calibrated `T02`, and `bench/results/20261126T010206Z/` with 30/32 recorded trials / 17 non-quota completed trials before 5-hour quota limit), with raw outputs and [`docs/benchmark.md`](docs/benchmark.md) matching [`README.md`](README.md).
   - `SECRET_FINDINGS=0` across all tracked repo files and `bench/results/`; Apache-2.0 `LICENSE`, BSD-3-Clause attribution, trademark disclaimer, CI workflow (`.github/workflows/ci.yml`), [`WALKTHROUGH.md`](WALKTHROUGH.md), and [`docs/maintainers-note.md`](docs/maintainers-note.md) complete.
-  - Real-execution 1080p MP4 demo generated via [`demo/record_demo.py`](demo/record_demo.py) -> [`demo/flagsmith-why-demo.mp4`](demo/flagsmith-why-demo.mp4) (`164.0s` = `2m44s`, `2.35 MB`; `dark_mode` dev rollback restored and re-verified `DISABLED_IN_ENV`).
-  - Public GitHub repository: `https://github.com/ULLAS-7/flagsmith-why` (CI verification via `.github/workflows/ci.yml`).
+  - Real-execution 1080p MP4 demo generated via [`demo/record_demo.py`](demo/record_demo.py) -> [`demo/flagsmith-why-demo.mp4`](demo/flagsmith-why-demo.mp4) (`164.0s` = `2m44s`, `2,416,778 bytes`; `dark_mode` dev rollback restored and re-verified `DISABLED_IN_ENV`).
+  - Public GitHub repository `https://github.com/ULLAS-7/flagsmith-why`: CI workflow (`.github/workflows/ci.yml`) passed (`success`), remote `npx skills add https://github.com/ULLAS-7/flagsmith-why` succeeded, and fresh `git clone` unit tests passed (`23/23`).
 
 ## 5. Manual Actions Remaining (External / User-Only)
 

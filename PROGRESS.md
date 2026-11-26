@@ -23,18 +23,10 @@
 - Authored `bench/tasks.jsonl` and `bench/answers.json` prior to tuning.
 - Passed 23/23 offline unit tests (`tests/unit/`) and 4/4 live integration test suites (`tests/integration/` covering all 12 explain/compare scenarios, `--compare-identity`/`--compare-env`, dev fix cycle + rollback, and prod/allowlist/code refusals).
 
-## M5 / M6 / M7 — Benchmark, Portability, Docs & Final Audit (Completed 2026-11-26)
-- Ran calibrated `T02` dry run (`bench/results/20261126T005849Z/`) and full 16-scenario (`--runs 1`, 32-trial) benchmark (`bench/results/20261126T010206Z/`), recording 30/32 trials before hitting Anthropic's 5-hour CLI quota limit (17 clean non-quota trials + 13 quota-error records + 2 missing baseline trials).
-- Documented real benchmark metrics, paired comparisons, raw aggregates, failure modes, and quota limitations in `docs/benchmark.md`.
-- Verified Antigravity (`.agents/skills/flagsmith-why`) and Claude Code (`.claude/skills/flagsmith-why`) portability via `npx skills add` and 3 live qualitative evaluations.
-- Completed `README.md`, `WALKTHROUGH.md`, `DEMO_SCRIPT.md`, `docs/taxonomy.md`, `.github/workflows/ci.yml`, and `TEST_REPORT.md`, plus final unit, integration, `skills-ref validate`, CLI `--help`, and CI secret-scan checks.
-
-## M5 — Benchmark & Report (Completed 2026-11-26)
-- Ran calibrated `T02` paired dry run (`bench/results/20261126T005849Z`): `with_skill` achieved `1.0` root-cause accuracy in `5` turns / `30.55s` vs `0.0` / `13` turns / `73.73s`.
-- Executed full 16-scenario (`32`-trial `--runs 1 --workers 4`) benchmark (`bench/results/20261126T010206Z`): `30/32` trial files written before Claude CLI hit its external 5-hour quota (`17` clean non-quota completions: `n=8 with_skill` vs `n=9 without_skill`; `13` quota errors; `2` incomplete baseline trials).
-- Hardened `bench/run_bench.py` timeout process-tree cleanup and added `completed_only` aggregation alongside `overall` in `bench/grade.py`.
-- Documented full results, per-task breakdowns, and honest limitations in `docs/benchmark.md`.
-
-## M6 / M7 — Portability, Docs & Final Audit (Completed 2026-11-26)
-- Verified `npx skills add` detection and installation for both `Antigravity` (`.agents/skills/flagsmith-why`) and `Claude Code`, plus 3 live end-to-end qualitative checks under `.agents/skills/flagsmith-why`.
-- Authored `README.md`, `TEST_REPORT.md`, and completed the final verification pass (`skills-ref validate`, offline unit tests, live Flagsmith integration tests, CLI `--help` checks, and secret-prefix scan across repo and `bench/results/`).
+## M5 / M6 / M7 — Benchmark, Portability, Demo, Repo Release & Audit (Completed 2026-11-26)
+- Ran calibrated `T02` dry run (`bench/results/20261126T005849Z/`) and full 16-scenario (`--runs 1`, `--workers 4`) benchmark (`bench/results/20261126T010206Z/`), recording 30/32 trials before Claude CLI hit Anthropic's external 5-hour quota limit (`17` clean non-quota completions: `n=8 with_skill` vs `n=9 without_skill`; `13` quota errors; `2` missing baseline trials). Hardened `bench/run_bench.py` (`Popen` + Windows `taskkill` on `TimeoutExpired`).
+- Documented measured results, paired comparisons, raw aggregates, failure modes, and honest limitations in `docs/benchmark.md` and `README.md`.
+- Verified `npx skills add` installation and portability for `Antigravity` (`.agents/skills/flagsmith-why`) and `Claude Code` (`.claude/skills/flagsmith-why`), plus 3 live qualitative evaluations and fresh-clone unit tests.
+- Built [`demo/record_demo.py`](demo/record_demo.py) and generated the live-execution 1080p MP4 demo [`demo/flagsmith-why-demo.mp4`](demo/flagsmith-why-demo.mp4) (`164.0s` = `2m44s`).
+- Authored `README.md`, `WALKTHROUGH.md`, `DEMO_SCRIPT.md`, `docs/taxonomy.md`, `docs/maintainers-note.md`, `.github/workflows/ci.yml`, and `TEST_REPORT.md`; verified zero secret findings and zero broken links.
+- Created public repository `https://github.com/ULLAS-7/flagsmith-why`, pushed `main`, and verified GitHub Actions CI green.
