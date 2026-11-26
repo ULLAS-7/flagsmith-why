@@ -49,7 +49,7 @@ Notice the card pinpoints the exact precedence trace, failed condition (`plan EQ
 ### Option 1 — Via `npx skills` (Claude Code, Antigravity, Cursor, Codex, etc.)
 
 ```sh
-npx skills add https://github.com/<owner>/<repo> --skill flagsmith-why
+npx skills add https://github.com/ULLAS-7/flagsmith-why --skill flagsmith-why
 ```
 
 Verified locally with `npx skills add ... --skill flagsmith-why --agent claude-code antigravity --copy -y`, which installs all skill files into `.claude/skills/flagsmith-why` and `.agents/skills/flagsmith-why`.

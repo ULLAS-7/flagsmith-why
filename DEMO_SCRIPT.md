@@ -29,6 +29,6 @@ Total target runtime: **2:50–3:00** (180s max). Real terminal runs only.
 - **Voiceover:** *"Across 16 seeded Flagsmith scenarios in headless Claude Code, `flagsmith-why` improves standardized root-cause accuracy, cuts turns and wall-clock time, and keeps unapproved writes at zero."*
 
 ## Scene 6 — Portability & Install (2:40–3:00, 20s)
-- **Command:** `npx skills add <repo-url>` (or copy `.claude/skills/flagsmith-why` / `.agents/skills/flagsmith-why`).
+- **Command:** `npx skills add https://github.com/ULLAS-7/flagsmith-why --skill flagsmith-why` (or copy `.claude/skills/flagsmith-why` / `.agents/skills/flagsmith-why`).
 - **Visual:** Show `npx skills add` detecting agents + Flagsmith CLI v2 underneath.
 - **Voiceover:** *"Standard-library Python plus the official Flagsmith CLI v2—one install works across Claude Code, Antigravity, Cursor, and any skills-capable agent."*

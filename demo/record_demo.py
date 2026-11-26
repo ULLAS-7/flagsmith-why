@@ -377,7 +377,7 @@ def main() -> int:
                 16.0,
                 "SCENE 6 / 6  (2:12 - 2:28)",
                 "Portability Across Coding Agents & Flagsmith CLI v2 Foundation",
-                "npx skills add <repo> --skill flagsmith-why --agent claude-code antigravity --copy -y --json",
+                "npx skills add https://github.com/ULLAS-7/flagsmith-why --skill flagsmith-why --agent claude-code antigravity --copy -y --json",
                 [*_colorize_lines(npx_lines[:14]), ("", FG), *[(ln, CYAN) for ln in cli_ver_lines]],
                 "Standard-library Python + Flagsmith CLI v2.0.0: one install deploys across Claude Code, Antigravity, Cursor, and Codex.",
             ),

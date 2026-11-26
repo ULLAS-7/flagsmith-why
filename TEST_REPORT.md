@@ -48,10 +48,10 @@ Valid skill: flagsmith-why
   - Benchmark executed in both conditions (`bench/results/20261126T005849Z/` calibrated `T02`, and `bench/results/20261126T010206Z/` with 30/32 recorded trials / 17 non-quota completed trials before 5-hour quota limit), with raw outputs and [`docs/benchmark.md`](docs/benchmark.md) matching [`README.md`](README.md).
   - `SECRET_FINDINGS=0` across all tracked repo files and `bench/results/`; Apache-2.0 `LICENSE`, BSD-3-Clause attribution, trademark disclaimer, CI workflow (`.github/workflows/ci.yml`), [`WALKTHROUGH.md`](WALKTHROUGH.md), and [`docs/maintainers-note.md`](docs/maintainers-note.md) complete.
   - Real-execution 1080p MP4 demo generated via [`demo/record_demo.py`](demo/record_demo.py) -> [`demo/flagsmith-why-demo.mp4`](demo/flagsmith-why-demo.mp4) (`164.0s` = `2m44s`, `2.35 MB`; `dark_mode` dev rollback restored and re-verified `DISABLED_IN_ENV`).
+  - Public GitHub repository: `https://github.com/ULLAS-7/flagsmith-why` (CI verification via `.github/workflows/ci.yml`).
 
-## 5. Manual Actions Remaining (Not Executed Without User Confirmation)
+## 5. Manual Actions Remaining (External / User-Only)
 
-1. Publish the repository to GitHub (private/public per Track 04 instructions; `gh` CLI authenticated as `ULLAS-7`) and update `<owner>/<repo>` in `README.md`.
-2. Optionally re-run `python bench/seed.py && python bench/run_bench.py --runs 2 --model sonnet` after Claude quota reset (`1:50pm Asia/Kolkata`) to fill all 64 trials in `docs/benchmark.md` / `README.md`.
-3. Optionally record spoken voiceover / upload [`demo/flagsmith-why-demo.mp4`](demo/flagsmith-why-demo.mp4) to YouTube/Loom if an external URL is required by the submission form.
-4. Submit to Toggle Wars 2026 Track 04 on WeMakeDevs.
+1. *(Optional after `1:50pm Asia/Kolkata` quota reset)* Re-run `python bench/seed.py && python bench/run_bench.py --runs 2 --model sonnet` if you want all 64 uncapped trials in `docs/benchmark.md` / `README.md`.
+2. *(Optional)* Upload [`demo/flagsmith-why-demo.mp4`](demo/flagsmith-why-demo.mp4) (or record live voiceover from [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md)) to YouTube/Loom if the submission form requires a streaming URL.
+3. Submit to Toggle Wars 2026 Track 04 on WeMakeDevs.

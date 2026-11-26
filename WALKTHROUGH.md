@@ -53,4 +53,4 @@ This walkthrough is written so the author (P1) can explain every file, architect
 11. **What are the honest limitations of `flagsmith-why`?**
     It diagnoses Flagsmith's evaluation decision, not application code bugs (e.g., an un-sent trait appears as `TRAIT_MISSING`). Benchmark numbers measure one pinned model on 16 synthetic scenarios in local Docker; results may vary across models/agents.
 12. **How do other coding agents install and use this?**
-    Standard-library Python 3.9+ + Flagsmith CLI v2 with zero external runtime dependencies. Install by copying `flagsmith-why/` into `.claude/skills/` or `.agents/skills/`, or via `npx skills add <repo> --skill flagsmith-why`.
+    Standard-library Python 3.9+ + Flagsmith CLI v2 with zero external runtime dependencies. Install by copying `flagsmith-why/` into `.claude/skills/` or `.agents/skills/`, or via `npx skills add https://github.com/ULLAS-7/flagsmith-why --skill flagsmith-why`.
