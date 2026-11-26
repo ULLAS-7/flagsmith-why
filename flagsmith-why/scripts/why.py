@@ -176,8 +176,23 @@ def _first_divergence(left: dict[str, Any], right: dict[str, Any]) -> dict[str, 
     return {"step": "none", "detail": "Both evaluation paths and outcomes match."}
 
 
+def build_guard_command(data: dict[str, Any]) -> str:
+    """Build deterministic CLI regression-guard command for CI/verification."""
+    feat = data.get("feature") or "<feature>"
+    ident = data.get("identity") or "<probe>"
+    parts = ["flagsmith", "eval", feat, "--identity", ident]
+    traits = data.get("traits") or {}
+    for k in sorted(traits.keys())[:4]:
+        v = traits[k]
+        val_s = json.dumps(v) if isinstance(v, str) and any(c in v for c in (" ", '"', "'")) else str(v)
+        parts.extend(["--trait", f"{k}={val_s}"])
+    parts.append("--test")
+    return " ".join(parts)
+
+
 def format_card(data: dict[str, Any]) -> str:
     """Render a compact <=15-line human diagnosis or comparison card."""
+    guard_line = f"Guard: {data.get('guard_command') or build_guard_command(data)}"
     if "comparison" in data:
         comp = data["comparison"]
         left = comp["left"]
@@ -195,7 +210,7 @@ def format_card(data: dict[str, Any]) -> str:
             lines.append(f"Left note: {div['left_failed'].get('note', '')}")
         if div.get("right_failed"):
             lines.append(f"Right note: {div['right_failed'].get('note', '')}")
-        return "\n".join(lines[:15])
+        return "\n".join([*lines[:14], guard_line])
 
     res = data["result"]
     lines = [
@@ -203,9 +218,16 @@ def format_card(data: dict[str, Any]) -> str:
         f"Result: enabled={res['enabled']} value={res['value']!r} variant={res.get('variant')} decided_by={res['decided_by']} (confidence={data['confidence']})",
     ]
     for p in (data.get("path") or [])[:4]:
-        status = "matched" if p.get("matched") else ("bucketed" if p.get("matched") is None else "not matched")
-        label = f"{p['step']}" + (f"[{p['segment']} p={p['priority']}]" if p.get("segment") else "")
         fc = p.get("failed_condition")
+        if fc and fc.get("unsupported"):
+            status = "unsupported"
+        elif p.get("matched"):
+            status = "matched"
+        elif p.get("matched") is None:
+            status = "bucketed" if (fc and fc.get("operator") == "PERCENTAGE_SPLIT") else "unsupported"
+        else:
+            status = "not matched"
+        label = f"{p['step']}" + (f"[{p['segment']} p={p['priority']}]" if p.get("segment") else "")
         extra = f" -> {fc['trait']} {fc['operator']} {fc['expected']!r} (got {fc['actual']!r})" if fc else ""
         lines.append(f"Path: {label}: {status}{extra}")
     lines.append(f"Root cause: {data['root_cause']}")
@@ -215,8 +237,12 @@ def format_card(data: dict[str, Any]) -> str:
         lines.append(f"Note: {data['stored_traits_note']}")
     for opt in (data.get("fix_options") or [])[:3]:
         tag = "writes" if opt.get("writes") else "no write"
-        lines.append(f"Fix {opt['id']} ({tag}, risk={opt['risk']}): {opt['summary']}")
-    return "\n".join(lines[:15])
+        scope = opt.get("scope") or ("project" if opt.get("pattern") == "segment_condition" else ("environment" if opt.get("pattern") in ("segment_priority", "enable_env") else "identity"))
+        lines.append(f"Fix {opt['id']} ({tag}, scope={scope}, risk={opt['risk']}): {opt['summary']}")
+    has_unsup = data.get("unsupported") or any((p.get("failed_condition") or {}).get("unsupported") for p in (data.get("path") or []))
+    if has_unsup and not any("unsupported" in ln.lower() for ln in lines):
+        lines.append("Note: Unsupported condition skipped locally; verdict taken from flagsmith evaluate (low confidence).")
+    return "\n".join([*lines[:14], guard_line])
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -255,10 +281,15 @@ def main(argv: list[str] | None = None) -> int:
             div = _first_divergence(primary, secondary)
             comp_root = primary["root_cause"]
             if args.compare_env and primary["result"] != secondary["result"]:
-                comp_root = "ENVIRONMENT_MISMATCH" if primary["root_cause"] == "DISABLED_IN_ENV" else primary["root_cause"]
+                comp_root = (
+                    "ENVIRONMENT_MISMATCH"
+                    if primary["root_cause"] in ("DISABLED_IN_ENV", "ENV_DEFAULT")
+                    else primary["root_cause"]
+                )
             output: dict[str, Any] = {
                 **primary,
                 "root_cause": comp_root,
+                "guard_command": build_guard_command(primary),
                 "comparison": {
                     "left": primary,
                     "right": secondary,
@@ -266,7 +297,7 @@ def main(argv: list[str] | None = None) -> int:
                 },
             }
         else:
-            output = primary
+            output = {**primary, "guard_command": build_guard_command(primary)}
 
         if args.out:
             pathlib.Path(args.out).write_text(json.dumps(output, indent=2), encoding="utf-8")

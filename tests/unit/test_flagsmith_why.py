@@ -390,6 +390,335 @@ class TestCardAndCompare(unittest.TestCase):
         self.assertTrue(div["right_matched"])
 
 
+class TestEnvDefaultAndNewCodes(unittest.TestCase):
+    """P0 bug fix: ENV_DEFAULT vs DISABLED_IN_ENV; P1 fidelity: unsupported ops/props; decider_agrees."""
+
+    def test_env_default_enabled(self) -> None:
+        """Feature ON by env default → ENV_DEFAULT (not DISABLED_IN_ENV)."""
+        doc = _make_doc(features=[_fs_entry("billing_portal", enabled=True, value="on")])
+        res = trace.trace_flag(doc, "billing_portal", "acme-admin", {})
+        self.assertEqual(res["root_cause"], "ENV_DEFAULT")
+        self.assertTrue(res["result"]["enabled"])
+        self.assertEqual(res["result"]["decided_by"], "environment_default")
+
+    def test_disabled_in_env_still_correct(self) -> None:
+        """Feature OFF by env default → DISABLED_IN_ENV (unchanged)."""
+        doc = _make_doc(features=[_fs_entry("dark_mode", enabled=False, value="off")])
+        res = trace.trace_flag(doc, "dark_mode", "u1", {})
+        self.assertEqual(res["root_cause"], "DISABLED_IN_ENV")
+        self.assertFalse(res["result"]["enabled"])
+
+    def test_billing_portal_compare_env_regression(self) -> None:
+        """--compare-env on billing_portal acme-admin: dev=ENV_DEFAULT, comparison diverges."""
+        dev_doc = _make_doc(env_name="dev", features=[_fs_entry("billing_portal", enabled=True, value="on")])
+        res_dev = trace.trace_flag(dev_doc, "billing_portal", "acme-admin", {})
+        self.assertEqual(res_dev["root_cause"], "ENV_DEFAULT")
+        prod_doc = _make_doc(env_name="prod", features=[_fs_entry("billing_portal", enabled=False, value="off")])
+        res_prod = trace.trace_flag(prod_doc, "billing_portal", "acme-admin", {})
+        # Simulate compare-env decision from why.py
+        comp_root = (
+            "ENVIRONMENT_MISMATCH"
+            if res_dev["root_cause"] in ("DISABLED_IN_ENV", "ENV_DEFAULT")
+            and res_dev["result"] != res_prod["result"]
+            else res_dev["root_cause"]
+        )
+        self.assertEqual(comp_root, "ENVIRONMENT_MISMATCH")
+
+    def test_unsupported_operator_returns_unsupported_sentinel(self) -> None:
+        """Condition with unsupported operator → matched=None, unsupported=True."""
+        cond = {"property_": "version", "operator": "CUSTOM_UNSUPPORTED_OP", "value": "1.0"}
+        result = trace._eval_condition(cond, "u1", {}, {})
+        self.assertIsNone(result["matched"])
+        self.assertTrue(result.get("unsupported"))
+        self.assertIn("confidence_note", result)
+
+    def test_unsupported_identity_key_prop(self) -> None:
+        """$.identity.key condition → unsupported (can't reconstruct offline)."""
+        cond = {"property_": "$.identity.key", "operator": "EQUAL", "value": "mykey"}
+        result = trace._eval_condition(cond, "u1", {}, {})
+        self.assertIsNone(result["matched"])
+        self.assertTrue(result.get("unsupported"))
+
+    def test_unsupported_flags_prop(self) -> None:
+        """$.flags.* condition → unsupported (flag-dependency, re-entrant eval needed)."""
+        cond = {"property_": "$.flags.other_flag", "operator": "EQUAL", "value": "true"}
+        result = trace._eval_condition(cond, "u1", {}, {})
+        self.assertIsNone(result["matched"])
+        self.assertTrue(result.get("unsupported"))
+
+    def test_semver_prerelease_ordering(self) -> None:
+        """1.2.3-alpha LESS_THAN 1.2.3 is True (pre-release < release)."""
+        ok, err = trace._compare_semver("1.2.3-alpha", "1.2.3:semver", "LESS_THAN")
+        self.assertTrue(ok)
+        self.assertIsNone(err)
+        # 1.2.3 LESS_THAN 1.2.3-alpha is False
+        ok2, _ = trace._compare_semver("1.2.3", "1.2.3-alpha:semver", "LESS_THAN")
+        self.assertFalse(ok2)
+
+    def test_semver_invalid_leading_zero(self) -> None:
+        """01.2.3 is invalid semver actual → type_mismatch."""
+        ok, err = trace._compare_semver("01.2.3", "1.2.3:semver", "EQUAL")
+        self.assertFalse(ok)
+        self.assertEqual(err, "type_mismatch")
+
+    def test_decider_agrees_true_when_reason_matches(self) -> None:
+        """CLI reason=DEFAULT → decider_agrees=True when trace also says environment_default."""
+        doc = _make_doc(
+            features=[_fs_entry("sso_login", enabled=False, value="disabled")],
+            segments=[
+                {
+                    "id": 1,
+                    "name": "enterprise-users",
+                    "rules": [{"type": "ALL", "conditions": [{"property_": "plan", "operator": "EQUAL", "value": "Enterprise"}], "rules": []}],
+                    "feature_states": [_fs_entry("sso_login", enabled=True, value="enabled", priority=0)],
+                }
+            ],
+        )
+        res = trace.trace_flag(
+            doc,
+            "sso_login",
+            "acme-admin",
+            {"plan": "enterprise"},
+            cli_eval={"name": "sso_login", "enabled": False, "value": "disabled", "reason": "DEFAULT"},
+        )
+        self.assertTrue(res["cross_check"].get("decider_agrees"))
+
+    def test_decider_agrees_false_lowers_confidence(self) -> None:
+        """CLI reason=TARGETING_MATCH but trace says environment_default → decider_agrees=False → confidence=low."""
+        doc = _make_doc(
+            features=[_fs_entry("sso_login", enabled=False, value="disabled")],
+            segments=[
+                {
+                    "id": 1,
+                    "name": "enterprise-users",
+                    "rules": [{"type": "ALL", "conditions": [{"property_": "plan", "operator": "EQUAL", "value": "Enterprise"}], "rules": []}],
+                    "feature_states": [_fs_entry("sso_login", enabled=True, value="enabled", priority=0)],
+                }
+            ],
+        )
+        res = trace.trace_flag(
+            doc,
+            "sso_login",
+            "acme-admin",
+            {"plan": "enterprise"},
+            cli_eval={"name": "sso_login", "enabled": True, "value": "enabled", "reason": "TARGETING_MATCH; segment=enterprise-users"},
+        )
+        self.assertFalse(res["cross_check"].get("decider_agrees"))
+        self.assertEqual(res["confidence"], "low")
+
+    def test_guard_command_in_card(self) -> None:
+        """Card output ends with Guard: line within 15 lines."""
+        doc = _make_doc(features=[_fs_entry("my_flag", enabled=False)])
+        res = trace.trace_flag(doc, "my_flag", "u1", {})
+        guard = why.build_guard_command(res)
+        self.assertIn("flagsmith eval my_flag", guard)
+        self.assertIn("--test", guard)
+        card = why.format_card(res)
+        lines = card.splitlines()
+        self.assertLessEqual(len(lines), 15)
+        self.assertTrue(lines[-1].startswith("Guard:"))
+
+    def test_segment_scope_refused_when_prod_env_uses_segment(self) -> None:
+        """apply_plan with segment_condition plan refused when prod not in FLAGSMITH_WHY_WRITABLE_ENVS."""
+        why_data = {
+            "feature": "sso_login",
+            "environment": "dev",
+            "identity": "acme-admin",
+            "traits": {"plan": "enterprise"},
+            "result": {"enabled": False, "value": "disabled", "variant": None, "decided_by": "environment_default"},
+            "fix_options": [
+                {
+                    "id": "F1",
+                    "pattern": "segment_condition",
+                    "summary": "Update enterprise-users condition",
+                    "writes": True,
+                    "risk": "medium",
+                    "params": {
+                        "segment": "enterprise-users",
+                        "trait": "plan",
+                        "operator": "EQUAL",
+                        "new_value": "enterprise",
+                    },
+                }
+            ],
+        }
+        live = {
+            "segment": {
+                "name": "enterprise-users",
+                "rules": [{"type": "ALL", "conditions": [{"property": "plan", "operator": "EQUAL", "value": "Enterprise"}], "rules": []}],
+            },
+            "affected_environments": ["dev", "prod"],
+        }
+        plan = plan_fix.build_plan(why_data, "F1", env_key="devKey", live_state=live)
+        self.assertEqual(plan["scope"], "project")
+        self.assertIn("prod", plan["affected_environments"])
+        with mock.patch.dict(os.environ, {"FLAGSMITH_WHY_WRITABLE_ENVS": "dev"}):
+            with self.assertRaises(ValueError) as ctx:
+                apply_fix.apply_plan(plan, confirm_code=plan["code"])
+        self.assertIn("prod", str(ctx.exception))
+
+    def test_segment_scope_allowed_when_all_envs_in_allowlist(self) -> None:
+        """apply_plan with segment_condition plan succeeds when both dev+prod are in allowlist."""
+        why_data = {
+            "feature": "sso_login",
+            "environment": "dev",
+            "identity": "acme-admin",
+            "traits": {},
+            "result": {"enabled": False, "value": "disabled", "variant": None, "decided_by": "environment_default"},
+            "fix_options": [
+                {
+                    "id": "F1",
+                    "pattern": "segment_condition",
+                    "summary": "Update condition",
+                    "writes": True,
+                    "risk": "medium",
+                    "params": {
+                        "segment": "enterprise-users",
+                        "trait": "plan",
+                        "operator": "EQUAL",
+                        "new_value": "enterprise",
+                    },
+                }
+            ],
+        }
+        live = {
+            "segment": {
+                "name": "enterprise-users",
+                "rules": [{"type": "ALL", "conditions": [{"property": "plan", "operator": "EQUAL", "value": "Enterprise"}], "rules": []}],
+            },
+            "affected_environments": ["dev", "prod"],
+        }
+        plan = plan_fix.build_plan(why_data, "F1", env_key="devKey", live_state=live)
+        with tempfile.TemporaryDirectory() as tmp:
+            rb_path = pathlib.Path(tmp) / "rollback.json"
+            with mock.patch.dict(os.environ, {"FLAGSMITH_WHY_WRITABLE_ENVS": "dev,prod"}):
+                out = apply_fix.apply_plan(
+                    plan,
+                    confirm_code=plan["code"],
+                    env_confirm=["prod"],
+                    rollback_out=rb_path,
+                    check_precondition_fn=lambda p, api_url=None: (True, ""),
+                    run_write_fn=lambda args, api_url=None: {"ok": True},
+                    verify_fn=lambda p, api_url=None: (True, {"result": {"enabled": True}}),
+                )
+        self.assertEqual(out["verification"], "PASS")
+        self.assertEqual(out["scope"], "project")
+
+    def test_trace_unsupported_operator_delegates_to_cli_and_marks_card(self) -> None:
+        """Full trace_flag() on unsupported operator or JSONPath takes verdict from cli_eval with confidence=low."""
+        doc = _make_doc(
+            features=[_fs_entry("exp_flag", enabled=False, value="off")],
+            segments=[
+                {
+                    "id": 9,
+                    "name": "future-seg",
+                    "rules": [{"type": "ALL", "conditions": [{"property_": "$.identity.key", "operator": "EQUAL", "value": "k"}], "rules": []}],
+                    "feature_states": [_fs_entry("exp_flag", enabled=True, value="on", priority=0)],
+                }
+            ],
+        )
+        res = trace.trace_flag(
+            doc,
+            "exp_flag",
+            "u1",
+            {},
+            cli_eval={"name": "exp_flag", "enabled": True, "value": "on", "reason": "TARGETING_MATCH; segment=future-seg"},
+        )
+        self.assertEqual(res["confidence"], "low")
+        self.assertTrue(res.get("unsupported"))
+        self.assertTrue(res["result"]["enabled"])
+        self.assertEqual(res["result"]["decided_by"], "segment_override")
+        self.assertTrue(res["path"][1]["failed_condition"]["unsupported"])
+        card = why.format_card(res)
+        self.assertIn("unsupported", card.lower())
+        self.assertIn("low", card.lower())
+
+    def test_identity_override_decider_agrees_with_cli_reason(self) -> None:
+        """Flagsmith CLI returns TARGETING_MATCH; segment=identity_overrides for identity overrides."""
+        doc = _make_doc(
+            features=[_fs_entry("vip_banner", enabled=False, value="off")],
+            identity_overrides=[
+                {"identifier": "alice", "feature_states": [_fs_entry("vip_banner", enabled=True, value="vip")]}
+            ],
+        )
+        res = trace.trace_flag(
+            doc,
+            "vip_banner",
+            "alice",
+            {},
+            cli_eval={"name": "vip_banner", "enabled": True, "value": "vip", "reason": "TARGETING_MATCH; segment=identity_overrides"},
+        )
+        self.assertTrue(res["cross_check"]["decider_agrees"])
+        self.assertEqual(res["confidence"], "high")
+
+    def test_environment_name_and_identifier_properties(self) -> None:
+        """$.environment.name and $.identity.identifier resolve cleanly offline."""
+        doc = _make_doc(
+            env_name="dev",
+            features=[_fs_entry("env_banner", enabled=False)],
+            segments=[
+                {
+                    "id": 2,
+                    "name": "dev-id",
+                    "rules": [
+                        {
+                            "type": "ALL",
+                            "conditions": [
+                                {"property_": "$.environment.name", "operator": "EQUAL", "value": "dev"},
+                                {"property_": "$.identity.identifier", "operator": "EQUAL", "value": "alice"},
+                            ],
+                            "rules": [],
+                        }
+                    ],
+                    "feature_states": [_fs_entry("env_banner", enabled=True, priority=0)],
+                }
+            ],
+        )
+        r_hit = trace.trace_flag(doc, "env_banner", "alice", {})
+        self.assertEqual(r_hit["root_cause"], "SEGMENT_MATCHED")
+        prod_doc = _make_doc(env_name="prod", features=[_fs_entry("env_banner", enabled=False)], segments=doc["project"]["segments"])
+        r_miss = trace.trace_flag(prod_doc, "env_banner", "alice", {})
+        self.assertEqual(r_miss["root_cause"], "VALUE_MISMATCH")
+
+    def test_project_scope_refused_without_env_confirm_even_when_all_allowed(self) -> None:
+        """Project-scoped plan affecting dev+prod in allowlist still refuses if --env-confirm prod omitted."""
+        why_data = {
+            "feature": "sso_login",
+            "environment": "dev",
+            "identity": "acme-admin",
+            "traits": {},
+            "result": {"enabled": False, "value": "disabled", "variant": None, "decided_by": "environment_default"},
+            "fix_options": [
+                {
+                    "id": "F1",
+                    "pattern": "segment_condition",
+                    "scope": "project",
+                    "summary": "Update condition",
+                    "writes": True,
+                    "risk": "medium",
+                    "params": {
+                        "segment": "enterprise-users",
+                        "trait": "plan",
+                        "operator": "EQUAL",
+                        "new_value": "enterprise",
+                    },
+                }
+            ],
+        }
+        live = {
+            "segment": {
+                "name": "enterprise-users",
+                "rules": [{"type": "ALL", "conditions": [{"property": "plan", "operator": "EQUAL", "value": "Enterprise"}], "rules": []}],
+            },
+            "affected_environments": ["dev", "prod"],
+        }
+        plan = plan_fix.build_plan(why_data, "F1", env_key="devKey", live_state=live)
+        with mock.patch.dict(os.environ, {"FLAGSMITH_WHY_WRITABLE_ENVS": "dev,prod"}):
+            with self.assertRaises(ValueError) as ctx:
+                apply_fix.apply_plan(plan, confirm_code=plan["code"])
+        self.assertIn("--env-confirm prod", str(ctx.exception))
+
+
 class TestPlanAndApplySafety(unittest.TestCase):
     def _sample_why(self, env: str = "dev") -> dict:
         return {

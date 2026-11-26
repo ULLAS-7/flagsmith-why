@@ -15,10 +15,13 @@ Flagsmith evaluates a feature flag for an identity in a single environment in st
      - `NONE`: zero `conditions` and zero nested `sub_rules` may be true.
    - If multiple matching segments override the same feature in an environment, **lowest numeric `priority` wins** (`0` beats `1`, `1` beats `2`).
    - Higher-priority segment overrides shadow lower-priority matches (`PRIORITY_SHADOWED`).
+   - **Segment scope warning:** Segments belong to the **project**, not the environment. Editing a segment's rules changes evaluation in **every environment** where that segment has feature overrides. `apply_fix.py` prints the blast radius before any write and refuses if any affected environment is not in `FLAGSMITH_WHY_WRITABLE_ENVS`.
 
 3. **Environment Default** (fallback)
    - Used when no identity override exists and no segment override matches.
-   - If the feature is `enabled: false` at the default (and no override matched), the flag is off (`DISABLED_IN_ENV`).
+   - If the feature is `enabled: true` at the default and no override matched → `ENV_DEFAULT`.
+   - If the feature is `enabled: false` at the default and no override matched → `DISABLED_IN_ENV`.
+   - `ENV_DEFAULT` is distinct from `DISABLED_IN_ENV`: the flag is ON (enabled by the environment default, with no targeting override applied).
 
 4. **Multivariate Variants & Percentage Splits**
    - Applied to whichever winning context was selected above (segment override or environment default).

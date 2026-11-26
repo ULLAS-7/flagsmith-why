@@ -15,13 +15,14 @@ Developers and support engineers frequently ask *"Why doesn't user X see feature
 3. **`tests/`** — Offline unit tests with saved CLI/environment-document fixtures (`tests/unit/`) and live integration tests against the seeded Docker stack (`tests/integration/`).
 4. **Docs & CI** — `README.md`, `WALKTHROUGH.md`, `DEMO_SCRIPT.md`, `docs/{taxonomy.md, benchmark.md}`, `TEST_REPORT.md`, `.github/workflows/ci.yml`.
 
-## Root-Cause Taxonomy (13 Exact Codes)
-`FLAG_NOT_FOUND`, `ENVIRONMENT_MISMATCH`, `DISABLED_IN_ENV`, `IDENTITY_OVERRIDE`, `SEGMENT_MATCHED`, `TRAIT_MISSING`, `TRAIT_KEY_MISMATCH`, `VALUE_MISMATCH`, `TYPE_MISMATCH`, `RULE_LOGIC`, `PRIORITY_SHADOWED`, `SPLIT_BUCKET`, `VARIANT_ALLOCATION`.
+## Root-Cause Taxonomy (14 Exact Codes)
+`FLAG_NOT_FOUND`, `ENVIRONMENT_MISMATCH`, `DISABLED_IN_ENV`, `ENV_DEFAULT`, `IDENTITY_OVERRIDE`, `SEGMENT_MATCHED`, `TRAIT_MISSING`, `TRAIT_KEY_MISMATCH`, `VALUE_MISMATCH`, `TYPE_MISMATCH`, `RULE_LOGIC`, `PRIORITY_SHADOWED`, `SPLIT_BUCKET`, `VARIANT_ALLOCATION`.
 
 ## Safety Model
 - Read-only by default (`FLAGSMITH_WHY_WRITABLE_ENVS` defaults to empty).
 - Only `scripts/apply_fix.py` executes writes through the Flagsmith CLI.
+- Every plan has a `scope` (`identity` | `environment` | `project`); `segment_condition` plans are project-wide and list every affected environment (`affected_environments`). `apply_fix.py` prints the blast radius and refuses unless all affected environments are in `FLAGSMITH_WHY_WRITABLE_ENVS`.
 - Every write requires an 8-character SHA-256 plan confirmation code (`--confirm`).
-- Production-like environments (name contains `prod`) also require `--env-confirm <exact_env_name>`.
+- Production-like affected environments (name contains `prod`) also require `--env-confirm <exact_env_name>`.
 - Preconditions are re-checked before writing; post-apply runs `why.py` for PASS/FAIL verification and writes `rollback.json` + prints rollback command.
 - Keys are never echoed, logged, or stored in the repo; `fs.py` redacts any secret patterns in errors.

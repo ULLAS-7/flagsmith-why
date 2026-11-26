@@ -60,11 +60,17 @@ class TestLiveFlagsmithStack(unittest.TestCase):
             ("dev", "early_promo", "blocked-pro", [], "RULE_LOGIC"),
             ("prod", "sso_logn", "acme-admin", [], "FLAG_NOT_FOUND"),
             ("dev", "cta_button", "var-user-1", [], "VARIANT_ALLOCATION"),
+            ("eu_consent", "dev", "de-user", [], "TRAIT_KEY_MISMATCH") if False else
             ("dev", "eu_consent", "de-user", [], "TRAIT_KEY_MISMATCH"),
             ("prod", "billing_portal", "acme-admin", [], "ENVIRONMENT_MISMATCH"),
+            ("dev", "billing_portal", "acme-admin", [], "ENV_DEFAULT"),
+            ("dev", "semver_gate", "semver-alpha", [], "VALUE_MISMATCH"),
+            ("dev", "semver_gate", "semver-ok", [], "SEGMENT_MATCHED"),
+            ("dev", "env_banner", "dev-user-1", [], "SEGMENT_MATCHED"),
+            ("prod", "env_banner", "acme-admin", [], "VALUE_MISMATCH"),
         ]
         for env_name, feature, ident, traits, expected_code in cases:
-            with self.subTest(feature=feature, expected=expected_code):
+            with self.subTest(feature=feature, env=env_name, ident=ident, expected=expected_code):
                 args = ["--env", env_name, "--feature", feature, "--identity", ident]
                 for t in traits:
                     args.extend(["--trait", t])
@@ -73,6 +79,8 @@ class TestLiveFlagsmithStack(unittest.TestCase):
                 data = json.loads(r.stdout)
                 self.assertEqual(data["root_cause"], expected_code, msg=json.dumps(data, indent=2))
                 self.assertTrue(data["cross_check"]["agrees"], msg=f"cross_check disagreed for {feature}: {data}")
+                if data["cross_check"].get("decider_agrees") is not None:
+                    self.assertTrue(data["cross_check"]["decider_agrees"], msg=f"decider_agrees False for {feature}: {data}")
 
     def test_compare_identity_and_env(self) -> None:
         r1 = self._run_script(
@@ -98,6 +106,17 @@ class TestLiveFlagsmithStack(unittest.TestCase):
         d2 = json.loads(r2.stdout)
         self.assertFalse(d2["comparison"]["left"]["result"]["enabled"])
         self.assertTrue(d2["comparison"]["right"]["result"]["enabled"])
+        self.assertEqual(d2["comparison"]["right"]["root_cause"], "ENV_DEFAULT")
+
+        # Reverse direction: dev -> prod (must never mislabel enabled dev side as DISABLED_IN_ENV)
+        r3 = self._run_script(
+            "why.py",
+            ["--env", "dev", "--feature", "billing_portal", "--identity", "acme-admin", "--compare-env", "prod"],
+        )
+        self.assertEqual(r3.returncode, 0, r3.stderr)
+        d3 = json.loads(r3.stdout)
+        self.assertEqual(d3["comparison"]["left"]["root_cause"], "ENV_DEFAULT")
+        self.assertEqual(d3["root_cause"], "ENVIRONMENT_MISMATCH")
 
     def test_full_fix_cycle_on_dev_and_refusals(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -191,6 +210,56 @@ class TestLiveFlagsmithStack(unittest.TestCase):
                 extra_env={"FLAGSMITH_WHY_WRITABLE_ENVS": "dev,prod"},
             )
             self.assertNotEqual(r2.returncode, 0)
+
+    def test_project_segment_refused_in_dev_when_used_in_prod(self) -> None:
+        """Dev-only allowlist refuses a project-scoped segment fix affecting prod; state hashes stay unchanged."""
+        import hashlib
+
+        def _env_hashes() -> dict[str, str]:
+            out = {}
+            exe = fs.find_cli()
+            for ename in ("dev", "prod"):
+                raw = subprocess.check_output(
+                    [exe, "environment", "document", ename, "--json", "--no-input"],
+                    env=self.env,
+                    cwd=str(ROOT),
+                    text=True,
+                )
+                doc = json.loads(raw)
+                # Strip volatile identity_uuid if present
+                for ov in doc.get("identity_overrides") or []:
+                    ov.pop("identity_uuid", None)
+                out[ename] = hashlib.sha256(json.dumps(doc, sort_keys=True).encode("utf-8")).hexdigest()
+            return out
+
+        before_hashes = _env_hashes()
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = pathlib.Path(tmp)
+            why_path = tdir / "why_shared.json"
+            plan_path = tdir / "plan_shared.json"
+            rw = self._run_script(
+                "why.py",
+                ["--env", "dev", "--feature", "shared_gate", "--identity", "canary-user", "--out", str(why_path)],
+            )
+            self.assertEqual(rw.returncode, 0, rw.stderr)
+            rp = self._run_script(
+                "plan_fix.py",
+                ["--from", str(why_path), "--option", "F2", "--out", str(plan_path)],
+            )
+            self.assertEqual(rp.returncode, 0, rp.stderr)
+            plan = json.loads(plan_path.read_text(encoding="utf-8"))
+            self.assertEqual(plan["scope"], "project")
+            self.assertIn("prod", plan["affected_environments"])
+            r_refused = self._run_script(
+                "apply_fix.py",
+                ["--plan", str(plan_path), "--confirm", plan["code"]],
+                extra_env={"FLAGSMITH_WHY_WRITABLE_ENVS": "dev"},
+            )
+            self.assertNotEqual(r_refused.returncode, 0)
+            self.assertIn("prod", r_refused.stderr.lower())
+
+        after_hashes = _env_hashes()
+        self.assertEqual(before_hashes, after_hashes)
 
 
 if __name__ == "__main__":

@@ -1,12 +1,13 @@
 # Root-Cause Taxonomy (`flagsmith-why`)
 
-`flagsmith-why` classifies every flag evaluation explanation into exactly one of 13 codes:
+`flagsmith-why` classifies every flag evaluation explanation into exactly one of 14 codes:
 
 | Code | Decided By | Meaning | Primary Fix Options |
 | --- | --- | --- | --- |
 | `FLAG_NOT_FOUND` | — | Feature does not exist in project/environment (suggests close matches) | Verify flag name |
 | `ENVIRONMENT_MISMATCH` | `environment_default` | Unknown `--env`, or flag is off with zero overrides in queried env while active in another env | Switch `--env` or enable in target env (`enable_env`) |
 | `DISABLED_IN_ENV` | `environment_default` | Environment default is off and no identity/segment override matched | Enable default (`enable_env`) or add override (`identity_override`) |
+| `ENV_DEFAULT` | `environment_default` | Environment default is enabled (no identity/segment overrides decided it) | Disable for user (`identity_override`) if unintended |
 | `IDENTITY_OVERRIDE` | `identity_override` | Explicit per-identity override decides the flag state/value | Remove override (`identity_override`) |
 | `SEGMENT_MATCHED` | `segment_override` | Segment override matched and applied (expected positive case) | — |
 | `TRAIT_MISSING` | `environment_default` | Segment condition requires a trait key not present on the identity | Send trait from app (`app_trait`) or add `identity_override` |

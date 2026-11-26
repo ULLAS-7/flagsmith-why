@@ -235,6 +235,36 @@ def main() -> None:
     cli("flag", "disable", "billing_portal", "-e", prod_key, "--yes", "--json")
     ensure_identity_with_traits(dev_key, "acme-admin", [("plan", "unicode", "enterprise")])
 
+    # Integration & fidelity scenarios (SemVer, Environment Name, Project-wide Shared Segment)
+    ensure_feature("semver_gate", "off", "SemVer minimum app version gate")
+    ensure_segment(
+        "semver-min-app",
+        {"type": "ALL", "conditions": [{"property": "app_ver", "operator": "GREATER_THAN_INCLUSIVE", "value": "2.1.0:semver"}]},
+        "Requires app_ver >= 2.1.0:semver",
+    )
+    cli("flag", "update", "semver_gate", "--enable", "--value", "on", "--segment", "semver-min-app", "-e", dev_key, "--yes", "--json")
+    ensure_identity_with_traits(dev_key, "semver-alpha", [("app_ver", "unicode", "2.1.0-alpha")])
+    ensure_identity_with_traits(dev_key, "semver-ok", [("app_ver", "unicode", "2.1.0")])
+
+    ensure_feature("env_banner", "off", "Environment-name targeted banner")
+    ensure_segment(
+        "env-dev-only",
+        {"type": "ALL", "conditions": [{"property": "$.environment.name", "operator": "EQUAL", "value": "dev"}]},
+        "Matches only environment name == dev",
+    )
+    cli("flag", "update", "env_banner", "--enable", "--value", "dev-banner", "--segment", "env-dev-only", "-e", dev_key, "--yes", "--json")
+    cli("flag", "update", "env_banner", "--enable", "--value", "prod-banner", "--segment", "env-dev-only", "-e", prod_key, "--yes", "--json")
+
+    ensure_feature("shared_gate", "off", "Feature with project-shared segment in dev and prod")
+    ensure_segment(
+        "shared-canary",
+        {"type": "ALL", "conditions": [{"property": "plan", "operator": "EQUAL", "value": "Canary"}]},
+        "Shared canary segment referenced across dev and prod",
+    )
+    cli("flag", "update", "shared_gate", "--enable", "--value", "on", "--segment", "shared-canary", "-e", dev_key, "--yes", "--json")
+    cli("flag", "update", "shared_gate", "--enable", "--value", "on", "--segment", "shared-canary", "-e", prod_key, "--yes", "--json")
+    ensure_identity_with_traits(dev_key, "canary-user", [("plan", "unicode", "canary")])
+
     # Save sanitized CLI v2.0.0 fixtures for unit tests
     fixtures_dir = ROOT / "tests" / "unit" / "fixtures"
     fixtures_dir.mkdir(parents=True, exist_ok=True)
@@ -243,7 +273,7 @@ def main() -> None:
         doc["api_key"] = f"<REDACTED_{env_name.upper()}_KEY>"
         (fixtures_dir / f"env_{env_name}_cli_v2.0.0.json").write_text(json.dumps(doc, indent=2), encoding="utf-8")
 
-    print("Seeded all 16 scenarios cleanly and saved sanitized unit-test fixtures.")
+    print("Seeded all benchmark & fidelity scenarios cleanly and saved sanitized unit-test fixtures.")
 
 
 if __name__ == "__main__":

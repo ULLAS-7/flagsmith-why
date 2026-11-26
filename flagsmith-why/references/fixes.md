@@ -1,6 +1,8 @@
 # Safe Fix Patterns & Rollbacks (`flagsmith-why`)
 
-Every Flagsmith write is executed **only** by `scripts/apply_fix.py` after `scripts/plan_fix.py` generates an 8-character SHA-256 confirmation code, the human replies with that exact code, `FLAGSMITH_WHY_WRITABLE_ENVS` allows the target environment, and (for environments containing `prod`) `--env-confirm <exact_env_name>` matches.
+Every Flagsmith write is executed **only** by `scripts/apply_fix.py` after `scripts/plan_fix.py` generates an 8-character SHA-256 confirmation code, the human replies with that exact code, `FLAGSMITH_WHY_WRITABLE_ENVS` allows **every affected environment**, and (for any affected environment containing `prod`) `--env-confirm <exact_env_name>` matches each one.
+
+Each plan carries a `scope` (`identity` | `environment` | `project`) and `affected_environments`. Before any write, `apply_fix.py` prints the blast radius.
 
 All Flagsmith endpoints below were verified against local Flagsmith `2.295.2` Swagger (`/api/v1/swagger.json`) and Flagsmith CLI `v2.0.0`.
 
@@ -11,8 +13,8 @@ All Flagsmith endpoints below were verified against local Flagsmith `2.295.2` Sw
 - **Risk:** `low`. **Rollback:** Revert the application code change.
 
 ## 2. `identity_override` — Add or Remove an Identity Override
-- **Writes to Flagsmith:** `true`.
-- **Used for:** `IDENTITY_OVERRIDE` (remove), or quick single-user override (`TRAIT_MISSING`, `VALUE_MISMATCH`, `PRIORITY_SHADOWED`, `DISABLED_IN_ENV`, `RULE_LOGIC`).
+- **Scope:** `identity`. **Writes to Flagsmith:** `true`.
+- **Used for:** `IDENTITY_OVERRIDE` (remove), or quick single-user override (`TRAIT_MISSING`, `VALUE_MISMATCH`, `PRIORITY_SHADOWED`, `DISABLED_IN_ENV`, `ENV_DEFAULT`, `RULE_LOGIC`).
 - **CLI & Endpoint:**
   - Add/update: `flagsmith flag update <feature> --enable|--disable [--value <val>] --identifier <id> -e <env_key> --yes` (`POST`/`PATCH /api/v1/environments/{env_key}/identities/{identity_pk}/featurestates/`).
   - Remove: `flagsmith flag delete <feature> --identifier <id> -e <env_key> --yes` (`DELETE .../featurestates/{id}/`).
@@ -20,8 +22,9 @@ All Flagsmith endpoints below were verified against local Flagsmith `2.295.2` Sw
 - **Rollback:** Delete the newly added override, or restore the deleted override's prior state (`enabled`, `value`).
 
 ## 3. `segment_condition` — Change One Condition Value in a Segment
-- **Writes to Flagsmith:** `true` (project-wide segment rule!).
+- **Scope:** `project`. **Writes to Flagsmith:** `true` (**project-wide** segment rule!).
 - **Used for:** `VALUE_MISMATCH` when the segment rule's expected value should match the app's value.
+- **Safety gate:** `plan_fix.py` scans every environment document and lists all environments referencing the segment in `affected_environments`. `apply_fix.py` refuses unless **all** affected environments are in `FLAGSMITH_WHY_WRITABLE_ENVS` (and `--env-confirm` covers every `prod`-like affected environment).
 - **CLI & Endpoint:**
   - `flagsmith segment update <segment> --rules '<updated_rules_json>' --yes` (`PUT /api/v1/projects/{project_pk}/segments/{id}/`).
 - **Risk:** `medium` (segments are project-scoped across environments; updates only the matched condition while preserving all other rules).

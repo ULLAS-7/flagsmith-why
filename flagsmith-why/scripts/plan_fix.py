@@ -18,12 +18,72 @@ if str(SCRIPTS_DIR) not in sys.path:
 import fs  # noqa: E402
 
 
+def _infer_scope(pattern: str) -> str:
+    if pattern == "segment_condition":
+        return "project"
+    if pattern in ("segment_priority", "enable_env"):
+        return "environment"
+    return "identity"
+
+
+def _segment_referenced_in_doc(doc: dict[str, Any], seg_name: str, seg_id: Any = None) -> bool:
+    for seg in (doc.get("project") or {}).get("segments") or []:
+        if seg.get("name") == seg_name or (seg_id is not None and seg.get("id") == seg_id):
+            return bool(seg.get("feature_states"))
+    return False
+
+
+def find_affected_environments(
+    seg_name: str,
+    target_env: str,
+    *,
+    seg_id: Any = None,
+    live_state: dict[str, Any] | None = None,
+    api_url: str | None = None,
+) -> list[str]:
+    """Return every environment whose environment document references the segment's overrides."""
+    if live_state and "affected_environments" in live_state:
+        envs_out = [str(e) for e in live_state["affected_environments"] if str(e).strip()]
+    elif live_state and "environment_docs" in live_state:
+        envs_out = [
+            e_name
+            for e_name, e_doc in live_state["environment_docs"].items()
+            if _segment_referenced_in_doc(e_doc, seg_name, seg_id)
+        ]
+    elif live_state and "segment" in live_state:
+        envs_out = [target_env] if target_env else []
+    else:
+        envs = fs.list_environments(api_url=api_url)
+        envs_out = []
+        for e in envs:
+            e_name = e.get("name")
+            if not e_name:
+                continue
+            try:
+                e_doc = fs.get_environment_document(e_name, api_url=api_url)
+                if _segment_referenced_in_doc(e_doc, seg_name, seg_id):
+                    envs_out.append(e_name)
+            except fs.CLIError:
+                pass
+    if target_env and target_env not in envs_out:
+        envs_out.insert(0, target_env)
+    dedup: list[str] = []
+    for e_name in envs_out:
+        if e_name not in dedup:
+            dedup.append(e_name)
+    return dedup
+
+
 def compute_plan_code(plan: dict[str, Any]) -> str:
     """Return deterministic 8-hex-char SHA-256 confirmation code for a canonical plan."""
+    pattern = (plan.get("option") or {}).get("pattern", "")
+    scope = plan.get("scope") or _infer_scope(pattern)
     canonical = {
         "environment": plan["environment"],
         "feature": plan["feature"],
         "identity": plan.get("identity", ""),
+        "scope": scope,
+        "affected_environments": plan.get("affected_environments", [plan["environment"]]),
         "option": plan["option"],
         "operations": plan["operations"],
         "before": plan["before"],
@@ -55,6 +115,20 @@ def _update_first_condition(rule: dict[str, Any], trait: str, op: str, new_value
     return updated, changed
 
 
+def _update_rules_list(rules_list: list[dict[str, Any]], trait: str, op: str, new_value: str) -> tuple[list[dict[str, Any]], bool]:
+    """Apply _update_first_condition across a list of top-level rules."""
+    new_list = []
+    changed = False
+    for rule in rules_list:
+        if not changed:
+            updated, ok = _update_first_condition(rule, trait, op, new_value)
+            new_list.append(updated)
+            changed = ok
+        else:
+            new_list.append(rule)
+    return new_list, changed
+
+
 def build_plan(
     why_data: dict[str, Any],
     option_id: str,
@@ -79,6 +153,8 @@ def build_plan(
     rollback_operations: list[dict[str, Any]] = []
     before: dict[str, Any] = {}
     after: dict[str, Any] = {}
+    scope = _infer_scope(pattern)
+    affected_environments = [environment] if environment else []
 
     if not opt.get("writes", False) or pattern == "app_trait":
         before = {"result": why_data.get("result")}
@@ -146,9 +222,19 @@ def build_plan(
             prev_rules = seg_obj.get("rules")
             if not prev_rules:
                 raise ValueError(f"Segment {seg_name!r} has no rules.")
-            new_rules, changed = _update_first_condition(prev_rules, trait, op, new_value)
+            # prev_rules may be a list of top-level rule dicts or a single rule dict
+            if isinstance(prev_rules, list):
+                new_rules, changed = _update_rules_list(prev_rules, trait, op, new_value)
+            else:
+                new_rules, changed = _update_first_condition(prev_rules, trait, op, new_value)
             if not changed:
                 raise ValueError(f"Condition ({trait} {op}) not found in segment {seg_name!r}.")
+            affected_environments = find_affected_environments(
+                seg_name,
+                environment,
+                seg_id=seg_obj.get("id") or params.get("segment_id"),
+                live_state=live_state,
+            )
             before = {"segment": seg_name, "rules": prev_rules}
             after = {"segment": seg_name, "rules": new_rules, "expected_enabled": True}
             operations = [
@@ -209,11 +295,19 @@ def build_plan(
         else:
             raise ValueError(f"Unsupported fix pattern: {pattern!r}")
 
+    blast_desc = (
+        f"project-wide segment change affecting: {', '.join(affected_environments)}"
+        if scope == "project"
+        else f"{scope}-scoped change in {environment}"
+    )
     plan: dict[str, Any] = {
         "plan_id": "",
         "created_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "environment": environment,
         "environment_key": env_key,
+        "scope": scope,
+        "affected_environments": affected_environments,
+        "blast_radius": blast_desc,
         "feature": feature,
         "identity": identity,
         "traits": why_data.get("traits") or {},

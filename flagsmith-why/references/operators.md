@@ -33,3 +33,22 @@ Flagsmith stores condition target `value` as a string and casts it to the runtim
 | `IS_SET` | `trait is not None` | Presence check |
 | `IS_NOT_SET` | `trait is None` | Absence check |
 | `PERCENTAGE_SPLIT` | Hashed bucketing `<= float(target)` | Uses `flagsmith evaluate` for outcome |
+
+## JSONPath Properties (Context-Value Conditions)
+
+Supported by `flag_engine` via `get_enriched_context()`:
+
+| Property | Offline trace support | Notes |
+|---|---|---|
+| `$.identity.identifier` | ✅ Supported | Returns the identity's `identifier` string |
+| `$.environment.name` | ✅ Supported | Returns the environment name from the doc |
+| `$.identity.key` | ❌ Unsupported offline | Composite key = `{env_key}_{identifier}`; needs live env key → delegates to CLI |
+| `$.flags.*` | ❌ Unsupported offline | Flag-dependency conditions require re-entrant evaluation → delegates to CLI |
+
+## SemVer Rules (`:semver` suffix)
+
+Engine uses `semver 3.1.0` (`semver.Version.parse()`):
+- Pre-release ordering: `1.2.3-alpha < 1.2.3` (pre-release is lower than release).
+- Build metadata is **ignored** in comparison: `1.2.3+b1 == 1.2.3+b2`.
+- Leading zeros are invalid: `01.2.3` and `v1.2.3` parse as invalid → `TYPE_MISMATCH`.
+- Offline trace implements the same pre-release ordering via `_compare_semver()`.

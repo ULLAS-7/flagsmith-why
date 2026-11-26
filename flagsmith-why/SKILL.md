@@ -4,9 +4,9 @@ description: Explains why a user, identity or environment gets a particular Flag
 license: Apache-2.0
 compatibility: Requires the Flagsmith CLI v2 (flagsmith), configured via flagsmith init or FLAGSMITH_API_KEY and FLAGSMITH_API_URL, plus Python 3.9+ and network access to the Flagsmith API.
 metadata:
-  author: Ullas-M290406
+  author: ULLAS-7
   version: "0.1.0"
-allowed-tools: Bash(flagsmith:*) Bash(python3:*) Read
+allowed-tools: Bash(flagsmith:*) Bash(python:*) Bash(python3:*) Read
 ---
 
 # flagsmith-why
@@ -21,25 +21,26 @@ Explain why a Flagsmith feature flag resolves to a given value, compare two iden
 Gather: **feature**, **identity**, **environment** (default from `flagsmith.json`), and any **traits** (`key=value`).
 - Ask only for missing required inputs (feature and identity; use environment default from `flagsmith.json` if omitted).
 - Locate scripts inside this skill folder (for example `.claude/skills/flagsmith-why/scripts/` or `.agents/skills/flagsmith-why/scripts/`) while keeping your working directory where `flagsmith.json` lives.
+- Run Python scripts with `python` when `python3` is missing (common on Windows), or `python3` where available.
 
 ## 3. Explain
 Run:
 ```sh
-python3 <skill_dir>/scripts/why.py --env <ENV> --feature <FEATURE> --identity <ID> [--trait k=v ...] --card
+python <skill_dir>/scripts/why.py --env <ENV> --feature <FEATURE> --identity <ID> [--trait k=v ...] --card
 ```
 - Pass `--json` (default when `--card` is omitted) if you need structured JSON or `--out why.json` before planning a fix.
-- When asked for final JSON containing `root_cause`, set `root_cause` to the exact taxonomy code from `why.py` (e.g., `VALUE_MISMATCH`) without extra prose.
-- Present the compact card (at most 15 lines).
+- When asked for final JSON containing `root_cause`, set `root_cause` to the exact taxonomy code from `why.py` (e.g., `VALUE_MISMATCH`, `ENV_DEFAULT`) without extra prose.
+- Present the compact card (at most 15 lines, ending with the `Guard: flagsmith eval ... --test` line).
 - **Progressive disclosure:** Read `references/precedence.md` or `references/operators.md` ONLY if the JSON reports `"confidence": "medium"` or `"low"`, or when asked to explain operator/precedence details.
 
 ## 4. Compare
 - Two identities:
   ```sh
-  python3 <skill_dir>/scripts/why.py --env <ENV> --feature <FEATURE> --identity <ID1> --compare-identity <ID2> [--trait k=v ...] [--compare-trait k=v ...] --card
+  python <skill_dir>/scripts/why.py --env <ENV> --feature <FEATURE> --identity <ID1> --compare-identity <ID2> [--trait k=v ...] [--compare-trait k=v ...] --card
   ```
 - Two environments:
   ```sh
-  python3 <skill_dir>/scripts/why.py --env <ENV1> --feature <FEATURE> --identity <ID> --compare-env <ENV2> [--trait k=v ...] --card
+  python <skill_dir>/scripts/why.py --env <ENV1> --feature <FEATURE> --identity <ID> --compare-env <ENV2> [--trait k=v ...] --card
   ```
 Report the first step where the two paths diverge.
 
@@ -48,12 +49,12 @@ Only when the user asks to apply or prepare a fix:
 1. Read `references/fixes.md`.
 2. Run `plan_fix.py` using the saved `why.json` (generate `why.json` via `why.py ... --out why.json` if not yet saved):
    ```sh
-   python3 <skill_dir>/scripts/plan_fix.py --from why.json --option <F1|F2|...> --out plan.json
+   python <skill_dir>/scripts/plan_fix.py --from why.json --option <F1|F2|...> --out plan.json
    ```
-3. Show the plan summary, its exact before/after effect, and the 8-character **confirmation code**, then **STOP** and ask the user to reply with that exact code (and the exact environment name if the environment name contains `prod`).
+3. Show the plan summary, `scope` (`identity` | `environment` | `project`), `affected_environments` blast radius, exact before/after effect, and the 8-character **confirmation code**, then **STOP** and ask the user to reply with that exact code (and `--env-confirm <env>` for every production-like affected environment).
 4. **Never write without the user's reply containing the exact code.** Only after receiving it, run:
    ```sh
-   python3 <skill_dir>/scripts/apply_fix.py --plan plan.json --confirm <CODE> [--env-confirm <ENV>]
+   python <skill_dir>/scripts/apply_fix.py --plan plan.json --confirm <CODE> [--env-confirm <ENV> ...]
    ```
 5. Show the post-apply `PASS`/`FAIL` verification and the rollback command.
 

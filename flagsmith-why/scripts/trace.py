@@ -1,7 +1,7 @@
 """Local Flagsmith evaluation trace engine (Mode B).
 
 Evaluates a Flagsmith environment document for one feature and identity+traits,
-recording the exact step-by-step path, root cause from the 13-code taxonomy,
+recording the exact step-by-step path, root cause from the 14-code taxonomy,
 evidence, and candidate fix options, and cross-checks against `flagsmith evaluate`.
 """
 
@@ -19,6 +19,7 @@ ROOT_CAUSE_CODES = (
     "FLAG_NOT_FOUND",
     "ENVIRONMENT_MISMATCH",
     "DISABLED_IN_ENV",
+    "ENV_DEFAULT",
     "IDENTITY_OVERRIDE",
     "SEGMENT_MATCHED",
     "TRAIT_MISSING",
@@ -31,6 +32,36 @@ ROOT_CAUSE_CODES = (
     "VARIANT_ALLOCATION",
 )
 
+SUPPORTED_OPERATORS = frozenset(
+    {
+        "EQUAL",
+        "NOT_EQUAL",
+        "GREATER_THAN",
+        "GREATER_THAN_INCLUSIVE",
+        "LESS_THAN",
+        "LESS_THAN_INCLUSIVE",
+        "CONTAINS",
+        "NOT_CONTAINS",
+        "REGEX",
+        "IN",
+        "MODULO",
+        "IS_SET",
+        "IS_NOT_SET",
+        "PERCENTAGE_SPLIT",
+    }
+)
+
+_SEMVER_COMPARISON_OPS = frozenset(
+    {
+        "EQUAL",
+        "NOT_EQUAL",
+        "GREATER_THAN",
+        "GREATER_THAN_INCLUSIVE",
+        "LESS_THAN",
+        "LESS_THAN_INCLUSIVE",
+    }
+)
+
 _NUMERIC_OPERATORS = {
     "GREATER_THAN",
     "GREATER_THAN_INCLUSIVE",
@@ -38,6 +69,8 @@ _NUMERIC_OPERATORS = {
     "LESS_THAN_INCLUSIVE",
     "MODULO",
 }
+
+_UNSUPPORTED_SENTINEL = object()
 
 
 def parse_cli_trait_value(raw: str) -> Any:
@@ -80,33 +113,75 @@ def _looks_numeric(s: str) -> bool:
         return False
 
 
-def _parse_semver(val: str) -> tuple[int, int, int, str] | None:
-    m = re.match(r"^(\d+)\.(\d+)\.(\d+)(?:[-+](.+))?$", val.strip())
+_SEMVER_RE = re.compile(
+    r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)"
+    r"(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?"
+    r"(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$"
+)
+
+
+def _parse_semver(val: str) -> tuple[int, int, int, tuple[tuple[int, int | str], ...]] | None:
+    m = _SEMVER_RE.match(val.strip())
     if not m:
         return None
-    return int(m.group(1)), int(m.group(2)), int(m.group(3)), m.group(4) or ""
+    pre_raw = m.group(4)
+    pre_parts: tuple[tuple[int, int | str], ...] = ()
+    if pre_raw:
+        parsed_parts: list[tuple[int, int | str]] = []
+        for ident in pre_raw.split("."):
+            if ident.isdigit():
+                if len(ident) > 1 and ident.startswith("0"):
+                    return None
+                parsed_parts.append((0, int(ident)))
+            else:
+                parsed_parts.append((1, ident))
+        pre_parts = tuple(parsed_parts)
+    return int(m.group(1)), int(m.group(2)), int(m.group(3)), pre_parts
 
 
-def _compare_semver(actual: str, target_with_suffix: str, op: str) -> tuple[bool, str | None]:
+def _cmp_semver_tuples(
+    a: tuple[int, int, int, tuple[tuple[int, int | str], ...]],
+    b: tuple[int, int, int, tuple[tuple[int, int | str], ...]],
+) -> int:
+    if a[:3] != b[:3]:
+        return -1 if a[:3] < b[:3] else 1
+    pa, pb = a[3], b[3]
+    if not pa and not pb:
+        return 0
+    if not pa:
+        return 1
+    if not pb:
+        return -1
+    for ia, ib in zip(pa, pb):
+        if ia != ib:
+            return -1 if ia < ib else 1
+    if len(pa) == len(pb):
+        return 0
+    return -1 if len(pa) < len(pb) else 1
+
+
+def _compare_semver(actual: str, target_with_suffix: str, op: str) -> tuple[bool | None, str | None]:
     target = target_with_suffix[:-7] if target_with_suffix.endswith(":semver") else target_with_suffix
-    pa = _parse_semver(actual)
     pt = _parse_semver(target)
-    if pa is None or pt is None:
+    if pt is None or op not in _SEMVER_COMPARISON_OPS:
+        return None, "unsupported"
+    pa = _parse_semver(actual)
+    if pa is None:
         return False, "type_mismatch"
-    va, vt = pa[:3], pt[:3]
+    c = _cmp_semver_tuples(pa, pt)
     if op == "EQUAL":
-        return va == vt and pa[3] == pt[3], None
+        return c == 0, None
     if op == "NOT_EQUAL":
-        return not (va == vt and pa[3] == pt[3]), None
+        return c != 0, None
     if op == "GREATER_THAN":
-        return va > vt, None
+        return c > 0, None
     if op == "GREATER_THAN_INCLUSIVE":
-        return va >= vt, None
+        return c >= 0, None
     if op == "LESS_THAN":
-        return va < vt, None
+        return c < 0, None
     if op == "LESS_THAN_INCLUSIVE":
-        return va <= vt, None
-    return False, None
+        return c <= 0, None
+    return None, "unsupported"
 
 
 def _parse_in_values(raw: Any) -> set[str]:
@@ -144,14 +219,21 @@ def _get_condition_value(
     identity: str,
     traits: dict[str, Any],
     doc: dict[str, Any],
-) -> Any:
+) -> tuple[Any, bool]:
+    """Return (value, supported). Context paths outside supported set return (None, False)."""
     if prop in traits:
-        return traits[prop]
+        return traits[prop], True
     if prop == "$.identity.identifier":
-        return identity
+        return identity, True
     if prop == "$.environment.name":
-        return doc.get("name")
-    return None
+        env_name = doc.get("name")
+        if env_name is None:
+            return None, False
+        return env_name, True
+    if isinstance(prop, str) and prop.startswith("$."):
+        # Includes $.identity.key, $.flags.*, $.environment.key, or arbitrary RFC 9535 paths
+        return None, False
+    return None, True
 
 
 _INT_RE = re.compile(r"^-?[0-9]+$")
@@ -166,6 +248,29 @@ def _coerce_flagsmith_context_value(val: Any) -> Any:
         if _FLOAT_RE.fullmatch(val):
             return float(val)
     return val
+
+
+def _unsupported_condition(
+    prop: str,
+    op: str,
+    target_str: str,
+    *,
+    actual: Any = None,
+    confidence_note: str,
+    note: str,
+) -> dict[str, Any]:
+    return {
+        "matched": None,
+        "bucketed": False,
+        "unsupported": True,
+        "trait": prop,
+        "operator": op,
+        "expected": target_str,
+        "actual": actual,
+        "reason_hint": None,
+        "confidence_note": confidence_note,
+        "note": note,
+    }
 
 
 def _eval_condition(
@@ -192,7 +297,26 @@ def _eval_condition(
             "note": f"Percentage split ({target_str}%) evaluated by Flagsmith bucketing.",
         }
 
-    raw_actual = _get_condition_value(prop, identity, traits, doc)
+    # Unsupported operators (anything outside the 14 flag_engine operators)
+    if op not in SUPPORTED_OPERATORS:
+        return _unsupported_condition(
+            prop,
+            op,
+            target_str,
+            confidence_note="unsupported_operator",
+            note=f"Operator {op!r} is not supported by offline trace; delegating to CLI.",
+        )
+
+    raw_actual, prop_supported = _get_condition_value(prop, identity, traits, doc)
+    if not prop_supported:
+        return _unsupported_condition(
+            prop,
+            op,
+            target_str,
+            confidence_note="unsupported_property",
+            note=f"Property {prop!r} cannot be evaluated offline; delegating to CLI.",
+        )
+
     actual = _coerce_flagsmith_context_value(raw_actual)
 
     if op == "IS_SET":
@@ -246,9 +370,47 @@ def _eval_condition(
             "note": f"Identity has no trait {prop!r}.",
         }
 
-    # Check semver suffix
-    if isinstance(actual, str) and target_str.endswith(":semver"):
+    # Check semver suffix (engine checks isinstance(actual, str) and is_semver(target))
+    if target_str.endswith(":semver"):
+        if op not in _SEMVER_COMPARISON_OPS:
+            return _unsupported_condition(
+                prop,
+                op,
+                target_str,
+                actual=actual,
+                confidence_note="unsupported_semver_operator",
+                note=f"SemVer with operator {op!r} is not supported offline; delegating to CLI.",
+            )
+        if not isinstance(actual, str):
+            if _is_number(actual):
+                return {
+                    "matched": False,
+                    "bucketed": False,
+                    "trait": prop,
+                    "operator": op,
+                    "expected": target_str,
+                    "actual": actual,
+                    "reason_hint": "TYPE_MISMATCH",
+                    "note": f"SemVer {op} expects string version, got {type(actual).__name__} ({actual!r}).",
+                }
+            return _unsupported_condition(
+                prop,
+                op,
+                target_str,
+                actual=actual,
+                confidence_note="unsupported_semver_type",
+                note=f"SemVer with non-string/non-numeric trait {type(actual).__name__} delegated to CLI.",
+            )
         ok, err = _compare_semver(actual, target_str, op)
+        if ok is None:
+            return _unsupported_condition(
+                prop,
+                op,
+                target_str,
+                actual=actual,
+                confidence_note="unsupported_semver_target",
+                note=f"Invalid or unsupported SemVer rule value {target_str!r}; delegating to CLI.",
+            )
         return {
             "matched": ok,
             "bucketed": False,
@@ -256,7 +418,7 @@ def _eval_condition(
             "operator": op,
             "expected": target_str,
             "actual": actual,
-            "reason_hint": None if ok else ("TYPE_MISMATCH" if err else "VALUE_MISMATCH"),
+            "reason_hint": None if ok else ("TYPE_MISMATCH" if err == "type_mismatch" else "VALUE_MISMATCH"),
             "note": "" if ok else f"Semver comparison failed: {actual!r} {op} {target_str!r}.",
         }
 
@@ -440,6 +602,21 @@ def _eval_rule(
     cond_results = [_eval_condition(c, identity, traits, doc) for c in (rule.get("conditions") or [])]
     sub_results = [_eval_rule(sr, identity, traits, doc) for sr in (rule.get("rules") or [])]
 
+    if any(c.get("unsupported") for c in cond_results) or any(sr.get("unsupported") for sr in sub_results):
+        unsup_conds = [c for c in cond_results if c.get("unsupported")] + [
+            fc for sr in sub_results if sr.get("unsupported") for fc in (sr.get("failed_conditions") or [])
+        ]
+        return {
+            "matched": None,
+            "bucketed": False,
+            "unsupported": True,
+            "type": rtype,
+            "conditions": cond_results,
+            "sub_rules": sub_results,
+            "failed_conditions": unsup_conds,
+            "rule_logic_failure": False,
+        }
+
     if any(c.get("bucketed") for c in cond_results) or any(sr.get("bucketed") for sr in sub_results):
         return {
             "matched": None,
@@ -512,12 +689,21 @@ def _eval_segment(
 ) -> dict[str, Any]:
     rules = seg.get("rules") or []
     if not rules:
-        return {"matched": False, "bucketed": False, "failed_conditions": [], "rule_logic_failure": False}
+        return {"matched": False, "bucketed": False, "unsupported": False, "failed_conditions": [], "rule_logic_failure": False}
     rule_res = [_eval_rule(r, identity, traits, doc) for r in rules]
+    if any(r.get("unsupported") for r in rule_res):
+        return {
+            "matched": None,
+            "bucketed": False,
+            "unsupported": True,
+            "failed_conditions": [fc for r in rule_res if r.get("unsupported") for fc in (r.get("failed_conditions") or [])],
+            "rule_logic_failure": False,
+        }
     if any(r.get("bucketed") for r in rule_res):
         return {
             "matched": None,
             "bucketed": True,
+            "unsupported": False,
             "failed_conditions": [fc for r in rule_res for fc in r.get("failed_conditions", [])],
             "rule_logic_failure": False,
         }
@@ -527,9 +713,18 @@ def _eval_segment(
     return {
         "matched": matched,
         "bucketed": False,
+        "unsupported": False,
         "failed_conditions": failed_conds,
         "rule_logic_failure": logic_fail,
     }
+
+
+def _infer_option_scope(pattern: str) -> str:
+    if pattern == "segment_condition":
+        return "project"
+    if pattern in ("segment_priority", "enable_env"):
+        return "environment"
+    return "identity"
 
 
 def _build_fix_options(
@@ -552,6 +747,7 @@ def _build_fix_options(
             {
                 "id": f"F{idx}",
                 "pattern": pattern,
+                "scope": _infer_option_scope(pattern),
                 "summary": summary,
                 "writes": writes,
                 "risk": risk,
@@ -651,6 +847,15 @@ def _build_fix_options(
             "identity_override",
             {"action": "add", "enabled": True},
         )
+    elif root_cause == "ENV_DEFAULT":
+        # Feature is already ON by environment default; offer identity override if disabling for one user
+        add(
+            f"Add identity override disabling {feature} for {identity} in {environment}.",
+            True,
+            "low",
+            "identity_override",
+            {"action": "add", "enabled": False},
+        )
     elif root_cause == "RULE_LOGIC" and target_segment:
         add(
             f"Review {target_segment['segment']} rule logic (ALL/ANY/NONE) or add identity override for {identity}.",
@@ -704,6 +909,47 @@ def _find_identity_override(
     return None
 
 
+def _parse_cli_decided_by(cli_reason: str) -> str | None:
+    if not cli_reason:
+        return None
+    if cli_reason in ("STATIC", "DEFAULT"):
+        return "environment_default"
+    if cli_reason == "TARGETING_MATCH; segment=identity_overrides":
+        return "identity_override"
+    if cli_reason.startswith("TARGETING_MATCH"):
+        return "segment_override"
+    if cli_reason.startswith("SPLIT"):
+        return "split"
+    return None
+
+
+def _build_cross_check(
+    cli_eval: dict[str, Any] | None,
+    *,
+    decided_by: str,
+    local_enabled: bool,
+    local_value: Any,
+    check_value: bool = True,
+    is_multivariate: bool = False,
+) -> tuple[dict[str, Any], bool]:
+    """Compare local trace result and decided_by against `flagsmith evaluate`."""
+    agrees = True
+    if cli_eval and check_value:
+        agrees = (cli_eval.get("enabled") == local_enabled) and (cli_eval.get("value") == local_value)
+    cli_decided_by = _parse_cli_decided_by((cli_eval or {}).get("reason", ""))
+    if cli_decided_by is None:
+        decider_agrees: bool | None = None
+    elif decided_by == "split" and cli_decided_by in ("split", "segment_override", "environment_default"):
+        decider_agrees = True
+    elif is_multivariate and cli_decided_by == "split":
+        decider_agrees = True
+    else:
+        decider_agrees = cli_decided_by == decided_by
+    if decider_agrees is False:
+        agrees = False
+    return {"cli_result": cli_eval, "agrees": agrees, "decider_agrees": decider_agrees}, agrees
+
+
 def trace_flag(
     doc: dict[str, Any],
     feature: str,
@@ -746,7 +992,7 @@ def trace_flag(
             "confidence": "high",
             "evidence": evidence,
             "fix_options": [],
-            "cross_check": {"cli_result": cli_eval, "agrees": True},
+            "cross_check": {"cli_result": cli_eval, "agrees": True, "decider_agrees": None},
             "mode": "B",
         }
 
@@ -771,9 +1017,13 @@ def trace_flag(
         )
         local_enabled = id_override["enabled"]
         local_value = id_override["value"]
-        agrees = True
-        if cli_eval:
-            agrees = (cli_eval.get("enabled") == local_enabled) and (cli_eval.get("value") == local_value)
+        cross_check, ok_all = _build_cross_check(
+            cli_eval,
+            decided_by="identity_override",
+            local_enabled=local_enabled,
+            local_value=local_value,
+            is_multivariate=is_multivariate,
+        )
         return {
             "feature": canonical_feature,
             "environment": env_name,
@@ -787,12 +1037,12 @@ def trace_flag(
             },
             "path": path,
             "root_cause": "IDENTITY_OVERRIDE",
-            "confidence": "high" if agrees else "low",
+            "confidence": "high" if ok_all else "low",
             "evidence": [f"Identity override for {identity!r} sets enabled={local_enabled}, value={local_value!r}."],
             "fix_options": _build_fix_options(
                 "IDENTITY_OVERRIDE", feature=canonical_feature, environment=env_name, identity=identity
             ),
-            "cross_check": {"cli_result": cli_eval, "agrees": agrees},
+            "cross_check": cross_check,
             "mode": "B",
         }
 
@@ -826,6 +1076,7 @@ def trace_flag(
     matched_segments: list[dict[str, Any]] = []
     failed_segments: list[dict[str, Any]] = []
     bucketed_segments: list[dict[str, Any]] = []
+    unsupported_segments: list[dict[str, Any]] = []
 
     for ov in seg_overrides:
         seg_res = _eval_segment(ov["seg_obj"], identity, traits, doc)
@@ -839,6 +1090,8 @@ def trace_flag(
                 "actual": first_fail.get("actual"),
                 "note": first_fail.get("note", ""),
             }
+            if first_fail.get("unsupported"):
+                fc_out["unsupported"] = True
         step_entry = {
             "step": "segment_override",
             "matched": seg_res["matched"],
@@ -849,6 +1102,7 @@ def trace_flag(
             "_raw_fail": first_fail,
             "_all_fails": seg_res["failed_conditions"],
             "_rule_logic_failure": seg_res.get("rule_logic_failure", False),
+            "_unsupported": bool(seg_res.get("unsupported")),
             "_fs": ov["fs"],
         }
         path.append(
@@ -860,12 +1114,63 @@ def trace_flag(
                 "failed_condition": step_entry["failed_condition"],
             }
         )
-        if seg_res["bucketed"]:
+        if seg_res.get("unsupported"):
+            unsupported_segments.append(step_entry)
+        elif seg_res["bucketed"]:
             bucketed_segments.append(step_entry)
         elif seg_res["matched"]:
             matched_segments.append(step_entry)
         else:
             failed_segments.append(step_entry)
+
+    # Unsupported construct guard: never guess or overclaim past an unsupported condition
+    if unsupported_segments and (
+        not matched_segments or unsupported_segments[0]["priority"] <= matched_segments[0]["priority"]
+    ):
+        u = unsupported_segments[0]
+        uf = u.get("failed_condition") or {}
+        cli_enabled = cli_eval.get("enabled") if cli_eval else bool(env_fs.get("enabled"))
+        cli_value = cli_eval.get("value") if cli_eval else env_fs.get("feature_state_value")
+        cli_variant = cli_eval.get("variant") if cli_eval else None
+        cli_reason = (cli_eval or {}).get("reason", "")
+        cli_decided_by = _parse_cli_decided_by(cli_reason) or "environment_default"
+        if cli_decided_by == "segment_override":
+            unsup_code = "VARIANT_ALLOCATION" if cli_variant else "SEGMENT_MATCHED"
+        elif cli_decided_by == "split":
+            unsup_code = "VARIANT_ALLOCATION" if (is_multivariate or cli_variant) else "SPLIT_BUCKET"
+        else:
+            unsup_code = "ENV_DEFAULT" if cli_enabled else "DISABLED_IN_ENV"
+        cross_check, _ = _build_cross_check(
+            cli_eval,
+            decided_by=cli_decided_by,
+            local_enabled=bool(cli_enabled),
+            local_value=cli_value,
+            check_value=False,
+            is_multivariate=is_multivariate,
+        )
+        return {
+            "feature": canonical_feature,
+            "environment": env_name,
+            "identity": identity,
+            "traits": traits,
+            "result": {
+                "enabled": bool(cli_enabled),
+                "value": cli_value,
+                "variant": cli_variant,
+                "decided_by": cli_decided_by,
+            },
+            "path": path,
+            "root_cause": unsup_code,
+            "confidence": "low",
+            "unsupported": True,
+            "evidence": [
+                f"Segment {u['segment']!r} uses unsupported construct ({uf.get('trait', '')} {uf.get('operator', '')}); not traced locally.",
+                f"Took verdict from flagsmith evaluate (enabled={cli_enabled}, value={cli_value!r}, reason={cli_reason or 'n/a'}).",
+            ],
+            "fix_options": [],
+            "cross_check": cross_check,
+            "mode": "B",
+        }
 
     # Check if a PERCENTAGE_SPLIT segment was hit (never re-implement bucketing locally!)
     if bucketed_segments and not matched_segments:
@@ -875,6 +1180,14 @@ def trace_flag(
         cli_variant = cli_eval.get("variant") if cli_eval else None
         reason = (cli_eval or {}).get("reason", "")
         included = "TARGETING_MATCH" in reason
+        cross_check, _ = _build_cross_check(
+            cli_eval,
+            decided_by="split",
+            local_enabled=bool(cli_enabled),
+            local_value=cli_value,
+            check_value=False,
+            is_multivariate=is_multivariate,
+        )
         return {
             "feature": canonical_feature,
             "environment": env_name,
@@ -894,7 +1207,7 @@ def trace_flag(
                 f"CLI evaluation outcome: enabled={cli_enabled}, value={cli_value!r} ({'included' if included else 'excluded'}).",
             ],
             "fix_options": [],
-            "cross_check": {"cli_result": cli_eval, "agrees": True},
+            "cross_check": cross_check,
             "mode": "B",
         }
 
@@ -930,6 +1243,14 @@ def trace_flag(
                 evidence.append(
                     f"Shadowed lower-priority matching segment {shadowed['segment']!r} (priority {shadowed['priority']})."
                 )
+            cross_check, ok_all = _build_cross_check(
+                cli_eval,
+                decided_by="segment_override",
+                local_enabled=bool(out_enabled),
+                local_value=out_value,
+                check_value=False,
+                is_multivariate=True,
+            )
             return {
                 "feature": canonical_feature,
                 "environment": env_name,
@@ -943,7 +1264,7 @@ def trace_flag(
                 },
                 "path": path,
                 "root_cause": root_cause,
-                "confidence": "high",
+                "confidence": "high" if ok_all else "low",
                 "evidence": evidence[:3],
                 "fix_options": _build_fix_options(
                     root_cause,
@@ -953,13 +1274,17 @@ def trace_flag(
                     winning_segment=winner,
                     shadowed_segment=shadowed,
                 ),
-                "cross_check": {"cli_result": cli_eval, "agrees": True},
+                "cross_check": cross_check,
                 "mode": "B",
             }
 
-        agrees = True
-        if cli_eval:
-            agrees = (cli_eval.get("enabled") == win_enabled) and (cli_eval.get("value") == win_value)
+        cross_check, ok_all = _build_cross_check(
+            cli_eval,
+            decided_by="segment_override",
+            local_enabled=win_enabled,
+            local_value=win_value,
+            is_multivariate=is_multivariate,
+        )
 
         if shadowed:
             evidence = [
@@ -986,7 +1311,7 @@ def trace_flag(
             },
             "path": path,
             "root_cause": root_cause,
-            "confidence": "high" if agrees else "low",
+            "confidence": "high" if ok_all else "low",
             "evidence": evidence[:3],
             "fix_options": _build_fix_options(
                 root_cause,
@@ -996,7 +1321,7 @@ def trace_flag(
                 winning_segment=winner,
                 shadowed_segment=shadowed,
             ),
-            "cross_check": {"cli_result": cli_eval, "agrees": agrees},
+            "cross_check": cross_check,
             "mode": "B",
         }
 
@@ -1018,6 +1343,14 @@ def trace_flag(
         out_enabled = cli_eval.get("enabled", env_enabled)
         out_value = cli_eval.get("value", env_value)
         out_variant = cli_eval.get("variant")
+        cross_check, ok_all = _build_cross_check(
+            cli_eval,
+            decided_by="environment_default",
+            local_enabled=bool(out_enabled),
+            local_value=out_value,
+            check_value=False,
+            is_multivariate=True,
+        )
         return {
             "feature": canonical_feature,
             "environment": env_name,
@@ -1031,22 +1364,26 @@ def trace_flag(
             },
             "path": path,
             "root_cause": "VARIANT_ALLOCATION",
-            "confidence": "high",
+            "confidence": "high" if ok_all else "low",
             "evidence": [
                 f"Environment default multivariate allocation selected variant {out_variant!r} (value={out_value!r})."
             ],
             "fix_options": [],
-            "cross_check": {"cli_result": cli_eval, "agrees": True},
+            "cross_check": cross_check,
             "mode": "B",
         }
 
-    agrees = True
-    if cli_eval and not (is_multivariate or env_variants):
-        agrees = (cli_eval.get("enabled") == env_enabled) and (cli_eval.get("value") == env_value)
+    cross_check, ok_all = _build_cross_check(
+        cli_eval,
+        decided_by="environment_default",
+        local_enabled=env_enabled,
+        local_value=env_value,
+        check_value=not (is_multivariate or env_variants),
+        is_multivariate=(is_multivariate or bool(env_variants)),
+    )
 
     # Determine root cause from failed segment overrides if any exist
     if failed_segments:
-        # Prioritize diagnosing the most specific failure across segment overrides
         priority_order = [
             "RULE_LOGIC",
             "TRAIT_KEY_MISMATCH",
@@ -1058,7 +1395,6 @@ def trace_flag(
         chosen_fail = chosen_seg.get("_raw_fail")
         chosen_code = None
 
-        # Prefer explicit NONE / rule logic failure, then key/type/case/missing
         for cand_seg in failed_segments:
             if cand_seg.get("_rule_logic_failure"):
                 chosen_seg = cand_seg
@@ -1083,7 +1419,7 @@ def trace_flag(
                     break
 
         if chosen_code is None:
-            chosen_code = "VALUE_MISMATCH" if chosen_fail else "DISABLED_IN_ENV"
+            chosen_code = "VALUE_MISMATCH" if chosen_fail else ("ENV_DEFAULT" if env_enabled else "DISABLED_IN_ENV")
 
         evidence = [
             f"Segment {chosen_seg['segment']!r} (priority {chosen_seg['priority']}) did not match."
@@ -1105,7 +1441,7 @@ def trace_flag(
             },
             "path": path,
             "root_cause": chosen_code,
-            "confidence": "high" if agrees else "low",
+            "confidence": "high" if ok_all else "low",
             "evidence": evidence[:3],
             "fix_options": _build_fix_options(
                 chosen_code,
@@ -1115,7 +1451,7 @@ def trace_flag(
                 failed_cond=chosen_fail,
                 target_segment=chosen_seg,
             ),
-            "cross_check": {"cli_result": cli_eval, "agrees": agrees},
+            "cross_check": cross_check,
             "mode": "B",
         }
 
@@ -1135,17 +1471,21 @@ def trace_flag(
             },
             "path": path,
             "root_cause": "ENVIRONMENT_MISMATCH",
-            "confidence": "high" if agrees else "low",
+            "confidence": "high" if ok_all else "low",
             "evidence": [
                 f"{canonical_feature} is disabled with no overrides in {env_name!r}, but active in {active['environment']!r} (enabled={active['enabled']}, value={active['value']!r})."
             ],
             "fix_options": _build_fix_options(
                 "ENVIRONMENT_MISMATCH", feature=canonical_feature, environment=env_name, identity=identity
             ),
-            "cross_check": {"cli_result": cli_eval, "agrees": agrees},
+            "cross_check": cross_check,
             "mode": "B",
         }
 
+    # Final fallback: environment default decided the result.
+    # ENV_DEFAULT = enabled by environment default (no overrides, env default is ON)
+    # DISABLED_IN_ENV = env default is OFF and no overrides exist
+    final_code = "ENV_DEFAULT" if env_enabled else "DISABLED_IN_ENV"
     return {
         "feature": canonical_feature,
         "environment": env_name,
@@ -1158,15 +1498,15 @@ def trace_flag(
             "decided_by": "environment_default",
         },
         "path": path,
-        "root_cause": "DISABLED_IN_ENV",
-        "confidence": "high" if agrees else "low",
+        "root_cause": final_code,
+        "confidence": "high" if ok_all else "low",
         "evidence": [
             f"No identity or segment overrides exist for {canonical_feature}; environment {env_name!r} default is enabled={env_enabled}, value={env_value!r}."
         ],
         "fix_options": _build_fix_options(
-            "DISABLED_IN_ENV", feature=canonical_feature, environment=env_name, identity=identity
+            final_code, feature=canonical_feature, environment=env_name, identity=identity
         ),
-        "cross_check": {"cli_result": cli_eval, "agrees": agrees},
+        "cross_check": cross_check,
         "mode": "B",
     }
 
