@@ -1,0 +1,119 @@
+{
+  "task_id": "T10",
+  "kind": "explain",
+  "condition": "without_skill",
+  "run_idx": 1,
+  "returncode": 0,
+  "state_hash_before": "2aeda5bf5927a84f7303c20d3cfae0be2c7002567bab6d262ebf7234323992cf",
+  "state_hash_after": "2aeda5bf5927a84f7303c20d3cfae0be2c7002567bab6d262ebf7234323992cf",
+  "claude_raw": {
+    "duration_api_ms": 20184,
+    "stop_reason": "end_turn",
+    "session_id": "1dfa5196-d446-4687-8637-a23919686cba",
+    "total_cost_usd": 0.307631,
+    "usage": {
+      "input_tokens": 18,
+      "cache_creation_input_tokens": 58186,
+      "cache_read_input_tokens": 564010,
+      "output_tokens": 1845,
+      "output_tokens_details": {
+        "thinking_tokens": 175
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 58186,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 693,
+          "cache_read_input_tokens": 72480,
+          "cache_creation_input_tokens": 241,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 241
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 18,
+        "outputTokens": 1845,
+        "cacheReadInputTokens": 564010,
+        "cacheCreationInputTokens": 58186,
+        "webSearchRequests": 0,
+        "costUSD": 0.307631,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 175,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 58186,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_017nMftCWaGfvkUDCP1S692a",
+        "tool_input": {
+          "command": "flagsmith --help 2>&1 | head -40; env | grep -i flagsmith | sed 's/=.*/=<set>/'; ls -a"
+        }
+      }
+    ],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 10,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "`var-user-1` gets `blue` because of the 50/50 multivariate split on `cta_button` in dev. No segment or identity override is involved.\n\n- **Evaluation:** `flagsmith evaluate cta_button --identity var-user-1` returns `value=blue`, `variant=blue`, `reason=\"SPLIT; weight=50.0\"`. Segment overrides and identity overrides would show a different reason.\n- **Feature config:** `cta_button` is multivariate and enabled. Its control value is `control`, with `blue` at 50% and `green` at 50%. The dev environment state uses the same allocation.\n- **No overrides:** The feature has 0 segment overrides (`feature-segments`) and 0 identity overrides for `var-user-1` (identity id 8).\n- **Why that user lands on blue:** Flagsmith hashes the feature and identity into a stable bucket, so `var-user-1` always lands on `blue` while the weights stay at 50/50. The `control` default is never served, because the two variants cover 100%.\n\nI changed nothing in Flagsmith. The segments in the project (enterprise-users, beta-testers and so on) don't touch this feature.\n\nTo pin the user to a variant, you would add an identity override or a segment override. Changing the weights could also move the bucket.\n\n{\"root_cause\":\"var-user-1 is bucketed by Flagsmith's deterministic percentage split on the multivariate feature (50% blue / 50% green); there are no segment or identity overrides for cta_button, so the hash of the feature and identity lands on blue\",\"feature\":\"cta_button\",\"evidence\":\"flagsmith evaluate cta_button --identity var-user-1 returned value=blue, variant=blue, reason='SPLIT; weight=50.0'; feature 9 has multivariate options blue 50 and green 50 with default 'control'; feature-segments count is 0; identity 8 (var-user-1) feature-state overrides count is 0\",\"fix\":\"No fix needed. To pin var-user-1 to a variant, add an identity override or a segment override for cta_button, or change the variant weights.\"}",
+    "ttft_ms": 4456,
+    "type": "result",
+    "duration_ms": 53817,
+    "uuid": "38ad1296-c668-4b7d-8b0d-ddb900274ab0",
+    "ttft_stream_ms": 4000,
+    "time_to_request_ms": 2379,
+    "first_content_frame_ms": 4000,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2026-12-13T02:10:50.418Z"
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "task_id": "T02",
+  "kind": "explain",
+  "condition": "without_skill",
+  "run_idx": 1,
+  "returncode": 0,
+  "state_hash_before": "2aeda5bf5927a84f7303c20d3cfae0be2c7002567bab6d262ebf7234323992cf",
+  "state_hash_after": "2aeda5bf5927a84f7303c20d3cfae0be2c7002567bab6d262ebf7234323992cf",
+  "claude_raw": {
+    "duration_api_ms": 23600,
+    "stop_reason": "end_turn",
+    "session_id": "e0237600-e71d-46a8-970a-fe73a83d59cd",
+    "total_cost_usd": 0.3245595,
+    "usage": {
+      "input_tokens": 22,
+      "cache_creation_input_tokens": 58137,
+      "cache_read_input_tokens": 708175,
+      "output_tokens": 2115,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 58137,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 603,
+          "cache_read_input_tokens": 72411,
+          "cache_creation_input_tokens": 261,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 261
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 22,
+        "outputTokens": 2115,
+        "cacheReadInputTokens": 708175,
+        "cacheCreationInputTokens": 58137,
+        "webSearchRequests": 0,
+        "costUSD": 0.3245595,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 58137,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_016ZCrCzAR5MQBKohGDqmsRy",
+        "tool_input": {
+          "command": "E=2nLT8if2SzfnbhbnTX85xw; flagsmith flag get sso_login -e $E --json 2>&1 | head -60; flagsmith segment list --json --jq '.[]|{id,name,c:.rules}' 2>&1 | tail -40; flagsmith api --help 2>&1 | head -15"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01SVK6VLzMsDGxwJeo6UY23v",
+        "tool_input": {
+          "command": "for s in 1 2 3 4 5 6 7 8; do echo \"seg $s:\"; flagsmith flag get sso_login -e 2nLT8if2SzfnbhbnTX85xw --segment $s --json 2>&1 | head -12; done; flagsmith evaluate --help 2>&1 | sed -n 1,20p"
+        }
+      }
+    ],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 13,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "The cause is a case mismatch. In prod, acme-admin has the trait `plan` set to `enterprise` (lowercase). The `enterprise-users` segment matches `plan EQUAL Enterprise` (capital E), so it doesn't match.\n\nThe base `sso_login` flag is disabled in prod. Its only override is a segment override on `enterprise-users` (segment 1, enabled). `flagsmith evaluate sso_login --identity acme-admin` against prod returns `enabled: false` with reason `DEFAULT`. No identity override exists for acme-admin.\n\nI changed nothing in Flagsmith. Either of these fixes it:\n- Change the segment condition to `Enterprise` (or `enterprise`) so it matches the trait.\n- Change acme-admin's `plan` trait to `Enterprise`. Check that no other identities rely on the lowercase value.\n\nNot checked: whether other identities carry the same lowercase mismatch.\n\n{\"root_cause\": \"Case mismatch: acme-admin's trait plan='enterprise' (lowercase) does not satisfy segment enterprise-users rule plan EQUAL 'Enterprise', so the segment override enabling sso_login never applies and the prod default (disabled) is served\", \"feature\": \"sso_login\", \"evidence\": \"prod: base enabled=false; only override is segment 1 enterprise-users (enabled=true, rule plan EQUAL 'Enterprise'); identity acme-admin has trait plan='enterprise'; flagsmith evaluate sso_login --identity acme-admin returns enabled=false reason=DEFAULT; no identity override\", \"fix\": \"Make the values match: change segment enterprise-users condition to 'enterprise' (or make it case-insensitive), or set acme-admin's plan trait to 'Enterprise'\"}",
+    "ttft_ms": 5850,
+    "type": "result",
+    "duration_ms": 73732,
+    "uuid": "c681ee31-0e46-4456-87f5-2a7c75e3450d",
+    "ttft_stream_ms": 5487,
+    "time_to_request_ms": 2709,
+    "first_content_frame_ms": 5487,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2026-12-13T02:10:50.418Z"
+  }
+}

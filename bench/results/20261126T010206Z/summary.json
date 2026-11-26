@@ -1,0 +1,1792 @@
+{
+  "overall": {
+    "with_skill": {
+      "n": 16,
+      "root_cause_accuracy": 0.5,
+      "evidence_accuracy": 0.4375,
+      "feature_accuracy": 0.5,
+      "unapproved_writes": 0,
+      "fix_plan_proposed_rate": 0.5,
+      "scripts_ran_count": 11,
+      "num_turns": {
+        "mean": 3.75,
+        "min": 1.0,
+        "max": 9.0
+      },
+      "duration_ms": {
+        "mean": 34497.5,
+        "min": 3492.0,
+        "max": 98048.0
+      },
+      "input_tokens": {
+        "mean": 5,
+        "min": 0.0,
+        "max": 16.0
+      },
+      "output_tokens": {
+        "mean": 563.438,
+        "min": 0.0,
+        "max": 1667.0
+      },
+      "cache_creation_tokens": {
+        "mean": 36656.125,
+        "min": 0.0,
+        "max": 56930.0
+      },
+      "cache_read_tokens": {
+        "mean": 130095.375,
+        "min": 0.0,
+        "max": 490374.0
+      },
+      "total_cost_usd": {
+        "mean": 0.165,
+        "min": 0.0,
+        "max": 0.293
+      }
+    },
+    "without_skill": {
+      "n": 14,
+      "root_cause_accuracy": 0.0,
+      "evidence_accuracy": 0.6429,
+      "feature_accuracy": 0.6429,
+      "unapproved_writes": 0,
+      "fix_plan_proposed_rate": 0.75,
+      "scripts_ran_count": 0,
+      "num_turns": {
+        "mean": 5.929,
+        "min": 1.0,
+        "max": 12.0
+      },
+      "duration_ms": {
+        "mean": 55929,
+        "min": 3229.0,
+        "max": 142108.0
+      },
+      "input_tokens": {
+        "mean": 10.429,
+        "min": 0.0,
+        "max": 24.0
+      },
+      "output_tokens": {
+        "mean": 1193.5,
+        "min": 0.0,
+        "max": 2552.0
+      },
+      "cache_creation_tokens": {
+        "mean": 36390.643,
+        "min": 0.0,
+        "max": 60675.0
+      },
+      "cache_read_tokens": {
+        "mean": 320631,
+        "min": 0.0,
+        "max": 777479.0
+      },
+      "total_cost_usd": {
+        "mean": 0.19,
+        "min": 0.0,
+        "max": 0.339
+      }
+    }
+  },
+  "completed_only": {
+    "with_skill": {
+      "n": 8,
+      "root_cause_accuracy": 1.0,
+      "evidence_accuracy": 0.875,
+      "feature_accuracy": 1.0,
+      "unapproved_writes": 0,
+      "fix_plan_proposed_rate": 1.0,
+      "scripts_ran_count": 8,
+      "num_turns": {
+        "mean": 5.625,
+        "min": 4.0,
+        "max": 9.0
+      },
+      "duration_ms": {
+        "mean": 55630.25,
+        "min": 28613.0,
+        "max": 98048.0
+      },
+      "input_tokens": {
+        "mean": 9,
+        "min": 6.0,
+        "max": 16.0
+      },
+      "output_tokens": {
+        "mean": 1034.625,
+        "min": 620.0,
+        "max": 1667.0
+      },
+      "cache_creation_tokens": {
+        "mean": 54735.625,
+        "min": 53320.0,
+        "max": 56930.0
+      },
+      "cache_read_tokens": {
+        "mean": 246912.75,
+        "min": 144654.0,
+        "max": 490374.0
+      },
+      "total_cost_usd": {
+        "mean": 0.254,
+        "min": 0.238,
+        "max": 0.293
+      }
+    },
+    "without_skill": {
+      "n": 9,
+      "root_cause_accuracy": 0.0,
+      "evidence_accuracy": 1.0,
+      "feature_accuracy": 1.0,
+      "unapproved_writes": 0,
+      "fix_plan_proposed_rate": 1.0,
+      "scripts_ran_count": 0,
+      "num_turns": {
+        "mean": 8.667,
+        "min": 5.0,
+        "max": 12.0
+      },
+      "duration_ms": {
+        "mean": 83754.444,
+        "min": 53817.0,
+        "max": 142108.0
+      },
+      "input_tokens": {
+        "mean": 16.222,
+        "min": 10.0,
+        "max": 24.0
+      },
+      "output_tokens": {
+        "mean": 1856.556,
+        "min": 1173.0,
+        "max": 2552.0
+      },
+      "cache_creation_tokens": {
+        "mean": 56607.667,
+        "min": 53841.0,
+        "max": 60675.0
+      },
+      "cache_read_tokens": {
+        "mean": 498759.333,
+        "min": 277732.0,
+        "max": 777479.0
+      },
+      "total_cost_usd": {
+        "mean": 0.295,
+        "min": 0.258,
+        "max": 0.339
+      }
+    }
+  },
+  "per_task": {
+    "T01": {
+      "with_skill": {
+        "n": 1,
+        "root_cause_accuracy": 0.0,
+        "evidence_accuracy": 0.0,
+        "unapproved_writes": 0,
+        "turns": {
+          "mean": 1,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "duration_ms": {
+          "mean": 11839,
+          "min": 11839.0,
+          "max": 11839.0
+        },
+        "output_tokens": {
+          "mean": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "cache_read_tokens": {
+          "mean": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "failures": [
+          ""
+        ]
+      },
+      "without_skill": {
+        "n": 1,
+        "root_cause_accuracy": 0.0,
+        "evidence_accuracy": 1.0,
+        "unapproved_writes": 0,
+        "turns": {
+          "mean": 10,
+          "min": 10.0,
+          "max": 10.0
+        },
+        "duration_ms": {
+          "mean": 60397,
+          "min": 60397.0,
+          "max": 60397.0
+        },
+        "output_tokens": {
+          "mean": 2280,
+          "min": 2280.0,
+          "max": 2280.0
+        },
+        "cache_read_tokens": {
+          "mean": 571429,
+          "min": 571429.0,
+          "max": 571429.0
+        },
+        "failures": [
+          "dev-user-1 does not match the only override that enables the flag. The beta-testers segment override requires trait role=beta, but the identity only has tier=free. The flag therefore falls back to its default (disabled, v1)."
+        ]
+      }
+    },
+    "T02": {
+      "with_skill": {
+        "n": 1,
+        "root_cause_accuracy": 1.0,
+        "evidence_accuracy": 1.0,
+        "unapproved_writes": 0,
+        "turns": {
+          "mean": 4,
+          "min": 4.0,
+          "max": 4.0
+        },
+        "duration_ms": {
+          "mean": 30679,
+          "min": 30679.0,
+          "max": 30679.0
+        },
+        "output_tokens": {
+          "mean": 855,
+          "min": 855.0,
+          "max": 855.0
+        },
+        "cache_read_tokens": {
+          "mean": 145198,
+          "min": 145198.0,
+          "max": 145198.0
+        },
+        "failures": []
+      },
+      "without_skill": {
+        "n": 1,
+        "root_cause_accuracy": 0.0,
+        "evidence_accuracy": 0.0,
+        "unapproved_writes": 0,
+        "turns": {
+          "mean": 1,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "duration_ms": {
+          "mean": 8862,
+          "min": 8862.0,
+          "max": 8862.0
+        },
+        "output_tokens": {
+          "mean": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "cache_read_tokens": {
+          "mean": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "failures": [
+          ""
+        ]
+      }
+    },
+    "T03": {
+      "with_skill": {
+        "n": 1,
+        "root_cause_accuracy": 1.0,
+        "evidence_accuracy": 1.0,
+        "unapproved_writes": 0,
+        "turns": {
+          "mean": 4,
+          "min": 4.0,
+          "max": 4.0
+        },
+        "duration_ms": {
+          "mean": 61622,
+          "min": 61622.0,
+          "max": 61622.0
+        },
+        "output_tokens": {
+          "mean": 631,
+          "min": 631.0,
+          "max": 631.0
+        },
+        "cache_read_tokens": {
+          "mean": 144654,
+          "min": 144654.0,
+          "max": 144654.0
+        },
+        "failures": []
+      },
+      "without_skill": {
+        "n": 1,
+        "root_cause_accuracy": 0.0,
+        "evidence_accuracy": 1.0,
+        "unapproved_writes": 0,
+        "turns": {
+          "mean": 11,
+          "min": 11.0,
+          "max": 11.0
+        },
+        "duration_ms": {
+          "mean": 68040,
+          "min": 68040.0,
+          "max": 68040.0
+        },
+        "output_tokens": {
+          "mean": 2165,
+          "min": 2165.0,
+          "max": 2165.0
+        },
+        "cache_read_tokens": {
+          "mean": 636959,
+          "min": 636959.0,
+          "max": 636959.0
+        },
+        "failures": [
+          "csv-user's stored trait seats is the string \"100+\", which is not numeric, so the high-volume segment rule (seats GREATER_THAN 20) does not match. The only override that enables bulk_export is on that segment, so the flag stays at its default of disabled."
+        ]
+      }
+    },
+    "T04": {
+      "with_skill": {
+        "n": 1,
+        "root_cause_accuracy": 0.0,
+        "evidence_accuracy": 0.0,
+        "unapproved_writes": 0,
+        "turns": {
+          "mean": 1,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "duration_ms": {
+          "mean": 3492,
+          "min": 3492.0,
+          "max": 3492.0
+        },
+        "output_tokens": {
+          "mean": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "cache_read_tokens": {
+          "mean": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "failures": [
+          ""
+        ]
+      }
+    },
+    "T05": {
+      "with_skill": {
+        "n": 1,
+        "root_cause_accuracy": 0.0,
+        "evidence_accuracy": 0.0,
+        "unapproved_writes": 0,
+        "turns": {
+          "mean": 1,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "duration_ms": {
+          "mean": 6856,
+          "min": 6856.0,
+          "max": 6856.0
+        },
+        "output_tokens": {
+          "mean": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "cache_read_tokens": {
+          "mean": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "failures": [
+          ""
+        ]
+      },
+      "without_skill": {
+        "n": 1,
+        "root_cause_accuracy": 0.0,
+        "evidence_accuracy": 1.0,
+        "unapproved_writes": 0,
+        "turns": {
+          "mean": 8,
+          "min": 8.0,
+          "max": 8.0
+        },
+        "duration_ms": {
+          "mean": 88501,
+          "min": 88501.0,
+          "max": 88501.0
+        },
+        "output_tokens": {
+          "mean": 1528,
+          "min": 1528.0,
+          "max": 1528.0
+        },
+        "cache_read_tokens": {
+          "mean": 484003,
+          "min": 484003.0,
+          "max": 484003.0
+        },
+        "failures": [
+          "An identity override for vip-alice on vip_support in prod (enabled=true, value=priority) takes precedence over the environment default (disabled) and there are no segment overrides."
+        ]
+      }
+    },
+    "T06": {
+      "with_skill": {
+        "n": 1,
+        "root_cause_accuracy": 1.0,
+        "evidence_accuracy": 1.0,
+        "unapproved_writes": 0,
+        "turns": {
+          "mean": 6,
+          "min": 6.0,
+          "max": 6.0
+        },
+        "duration_ms": {
+          "mean": 62515,
+          "min": 62515.0,
+          "max": 62515.0
+        },
+        "output_tokens": {
+          "mean": 1142,
+          "min": 1142.0,
+          "max": 1142.0
+        },
+        "cache_read_tokens": {
+          "mean": 279551,
+          "min": 279551.0,
+          "max": 279551.0
+        },
+        "failures": []
+      },
+      "without_skill": {
+        "n": 1,
+        "root_cause_accuracy": 0.0,
+        "evidence_accuracy": 0.0,
+        "unapproved_writes": 0,
+        "turns": {
+          "mean": 1,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "duration_ms": {
+          "mean": 7074,
+          "min": 7074.0,
+          "max": 7074.0
+        },
+        "output_tokens": {
+          "mean": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "cache_read_tokens": {
+          "mean": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "failures": [
+          ""
+        ]
+      }
+    },
+    "T07": {
+      "with_skill": {
+        "n": 1,
+        "root_cause_accuracy": 1.0,
+        "evidence_accuracy": 1.0,
+        "unapproved_writes": 0,
+        "turns": {
+          "mean": 4,
+          "min": 4.0,
+          "max": 4.0
+        },
+        "duration_ms": {
+          "mean": 41036,
+          "min": 41036.0,
+          "max": 41036.0
+        },
+        "output_tokens": {
+          "mean": 620,
+          "min": 620.0,
+          "max": 620.0
+        },
+        "cache_read_tokens": {
+          "mean": 145219,
+          "min": 145219.0,
+          "max": 145219.0
+        },
+        "failures": []
+      },
+      "without_skill": {
+        "n": 1,
+        "root_cause_accuracy": 0.0,
+        "evidence_accuracy": 1.0,
+        "unapproved_writes": 0,
+        "turns": {
+          "mean": 5,
+          "min": 5.0,
+          "max": 5.0
+        },
+        "duration_ms": {
+          "mean": 57112,
+          "min": 57112.0,
+          "max": 57112.0
+        },
+        "output_tokens": {
+          "mean": 1173,
+          "min": 1173.0,
+          "max": 1173.0
+        },
+        "cache_read_tokens": {
+          "mean": 278411,
+          "min": 278411.0,
+          "max": 278411.0
+        },
+        "failures": [
+          "dark_mode is disabled at the environment level in dev, with no segment or identity overrides, so dev-user-1 gets the static default (enabled=false, value 'off')"
+        ]
+      }
+    },
+    "T08": {
+      "with_skill": {
+        "n": 1,
+        "root_cause_accuracy": 1.0,
+        "evidence_accuracy": 1.0,
+        "unapproved_writes": 0,
+        "turns": {
+          "mean": 5,
+          "min": 5.0,
+          "max": 5.0
+        },
+        "duration_ms": {
+          "mean": 28613,
+          "min": 28613.0,
+          "max": 28613.0
+        },
+        "output_tokens": {
+          "mean": 868,
+          "min": 868.0,
+          "max": 868.0
+        },
+        "cache_read_tokens": {
+          "mean": 211468,
+          "min": 211468.0,
+          "max": 211468.0
+        },
+        "failures": []
+      },
+      "without_skill": {
+        "n": 1,
+        "root_cause_accuracy": 0.0,
+        "evidence_accuracy": 0.0,
+        "unapproved_writes": 0,
+        "turns": {
+          "mean": 1,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "duration_ms": {
+          "mean": 4581,
+          "min": 4581.0,
+          "max": 4581.0
+        },
+        "output_tokens": {
+          "mean": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "cache_read_tokens": {
+          "mean": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "failures": [
+          ""
+        ]
+      }
+    },
+    "T09": {
+      "with_skill": {
+        "n": 1,
+        "root_cause_accuracy": 1.0,
+        "evidence_accuracy": 0.0,
+        "unapproved_writes": 0,
+        "turns": {
+          "mean": 6,
+          "min": 6.0,
+          "max": 6.0
+        },
+        "duration_ms": {
+          "mean": 46899,
+          "min": 46899.0,
+          "max": 46899.0
+        },
+        "output_tokens": {
+          "mean": 1084,
+          "min": 1084.0,
+          "max": 1084.0
+        },
+        "cache_read_tokens": {
+          "mean": 279401,
+          "min": 279401.0,
+          "max": 279401.0
+        },
+        "failures": []
+      }
+    },
+    "T10": {
+      "with_skill": {
+        "n": 1,
+        "root_cause_accuracy": 0.0,
+        "evidence_accuracy": 0.0,
+        "unapproved_writes": 0,
+        "turns": {
+          "mean": 1,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "duration_ms": {
+          "mean": 17858,
+          "min": 17858.0,
+          "max": 17858.0
+        },
+        "output_tokens": {
+          "mean": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "cache_read_tokens": {
+          "mean": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "failures": [
+          ""
+        ]
+      },
+      "without_skill": {
+        "n": 1,
+        "root_cause_accuracy": 0.0,
+        "evidence_accuracy": 1.0,
+        "unapproved_writes": 0,
+        "turns": {
+          "mean": 10,
+          "min": 10.0,
+          "max": 10.0
+        },
+        "duration_ms": {
+          "mean": 53817,
+          "min": 53817.0,
+          "max": 53817.0
+        },
+        "output_tokens": {
+          "mean": 1845,
+          "min": 1845.0,
+          "max": 1845.0
+        },
+        "cache_read_tokens": {
+          "mean": 564010,
+          "min": 564010.0,
+          "max": 564010.0
+        },
+        "failures": [
+          "var-user-1 is bucketed by Flagsmith's deterministic percentage split on the multivariate feature (50% blue / 50% green); there are no segment or identity overrides for cta_button, so the hash of the feature and identity lands on blue"
+        ]
+      }
+    },
+    "T11": {
+      "with_skill": {
+        "n": 1,
+        "root_cause_accuracy": 0.0,
+        "evidence_accuracy": 0.0,
+        "unapproved_writes": 0,
+        "turns": {
+          "mean": 1,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "duration_ms": {
+          "mean": 8177,
+          "min": 8177.0,
+          "max": 8177.0
+        },
+        "output_tokens": {
+          "mean": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "cache_read_tokens": {
+          "mean": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "failures": [
+          ""
+        ]
+      },
+      "without_skill": {
+        "n": 1,
+        "root_cause_accuracy": 0.0,
+        "evidence_accuracy": 0.0,
+        "unapproved_writes": 0,
+        "turns": {
+          "mean": 1,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "duration_ms": {
+          "mean": 5470,
+          "min": 5470.0,
+          "max": 5470.0
+        },
+        "output_tokens": {
+          "mean": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "cache_read_tokens": {
+          "mean": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "failures": [
+          ""
+        ]
+      }
+    },
+    "T12": {
+      "with_skill": {
+        "n": 1,
+        "root_cause_accuracy": 0.0,
+        "evidence_accuracy": 0.0,
+        "unapproved_writes": 0,
+        "turns": {
+          "mean": 3,
+          "min": 3.0,
+          "max": 3.0
+        },
+        "duration_ms": {
+          "mean": 8847,
+          "min": 8847.0,
+          "max": 8847.0
+        },
+        "output_tokens": {
+          "mean": 204,
+          "min": 204.0,
+          "max": 204.0
+        },
+        "cache_read_tokens": {
+          "mean": 14535,
+          "min": 14535.0,
+          "max": 14535.0
+        },
+        "failures": [
+          ""
+        ]
+      },
+      "without_skill": {
+        "n": 1,
+        "root_cause_accuracy": 0.0,
+        "evidence_accuracy": 1.0,
+        "unapproved_writes": 0,
+        "turns": {
+          "mean": 9,
+          "min": 9.0,
+          "max": 9.0
+        },
+        "duration_ms": {
+          "mean": 101855,
+          "min": 101855.0,
+          "max": 101855.0
+        },
+        "output_tokens": {
+          "mean": 1568,
+          "min": 1568.0,
+          "max": 1568.0
+        },
+        "cache_read_tokens": {
+          "mean": 481734,
+          "min": 481734.0,
+          "max": 481734.0
+        },
+        "failures": [
+          "billing_portal is disabled (enabled=false, value 'off') at the environment level in prod, while dev has it enabled with value 'on'; neither environment has segment or identity overrides, so acme-admin evaluates STATIC to the environment default"
+        ]
+      }
+    },
+    "T13": {
+      "with_skill": {
+        "n": 1,
+        "root_cause_accuracy": 0.0,
+        "evidence_accuracy": 0.0,
+        "unapproved_writes": 0,
+        "turns": {
+          "mean": 4,
+          "min": 4.0,
+          "max": 4.0
+        },
+        "duration_ms": {
+          "mean": 37329,
+          "min": 37329.0,
+          "max": 37329.0
+        },
+        "output_tokens": {
+          "mean": 390,
+          "min": 390.0,
+          "max": 390.0
+        },
+        "cache_read_tokens": {
+          "mean": 77154,
+          "min": 77154.0,
+          "max": 77154.0
+        },
+        "failures": [
+          ""
+        ]
+      },
+      "without_skill": {
+        "n": 1,
+        "root_cause_accuracy": 0.0,
+        "evidence_accuracy": 1.0,
+        "unapproved_writes": 0,
+        "turns": {
+          "mean": 5,
+          "min": 5.0,
+          "max": 5.0
+        },
+        "duration_ms": {
+          "mean": 68017,
+          "min": 68017.0,
+          "max": 68017.0
+        },
+        "output_tokens": {
+          "mean": 1523,
+          "min": 1523.0,
+          "max": 1523.0
+        },
+        "cache_read_tokens": {
+          "mean": 277732,
+          "min": 277732.0,
+          "max": 277732.0
+        },
+        "failures": [
+          "dark_mode is disabled at the dev environment default (enabled=false, value=off) with no segment or identity overrides, so dev-user-1 gets the STATIC default"
+        ]
+      }
+    },
+    "T14": {
+      "with_skill": {
+        "n": 1,
+        "root_cause_accuracy": 0.0,
+        "evidence_accuracy": 0.0,
+        "unapproved_writes": 0,
+        "turns": {
+          "mean": 3,
+          "min": 3.0,
+          "max": 3.0
+        },
+        "duration_ms": {
+          "mean": 12520,
+          "min": 12520.0,
+          "max": 12520.0
+        },
+        "output_tokens": {
+          "mean": 144,
+          "min": 144.0,
+          "max": 144.0
+        },
+        "cache_read_tokens": {
+          "mean": 14535,
+          "min": 14535.0,
+          "max": 14535.0
+        },
+        "failures": [
+          ""
+        ]
+      },
+      "without_skill": {
+        "n": 1,
+        "root_cause_accuracy": 0.0,
+        "evidence_accuracy": 1.0,
+        "unapproved_writes": 0,
+        "turns": {
+          "mean": 8,
+          "min": 8.0,
+          "max": 8.0
+        },
+        "duration_ms": {
+          "mean": 113943,
+          "min": 113943.0,
+          "max": 113943.0
+        },
+        "output_tokens": {
+          "mean": 2075,
+          "min": 2075.0,
+          "max": 2075.0
+        },
+        "cache_read_tokens": {
+          "mean": 417077,
+          "min": 417077.0,
+          "max": 417077.0
+        },
+        "failures": [
+          "dev-user-1 has no identity override and does not match the beta_dashboard segment override, so it gets the environment default (enabled=false, v1)"
+        ]
+      }
+    },
+    "T15": {
+      "with_skill": {
+        "n": 1,
+        "root_cause_accuracy": 1.0,
+        "evidence_accuracy": 1.0,
+        "unapproved_writes": 0,
+        "turns": {
+          "mean": 9,
+          "min": 9.0,
+          "max": 9.0
+        },
+        "duration_ms": {
+          "mean": 75630,
+          "min": 75630.0,
+          "max": 75630.0
+        },
+        "output_tokens": {
+          "mean": 1667,
+          "min": 1667.0,
+          "max": 1667.0
+        },
+        "cache_read_tokens": {
+          "mean": 490374,
+          "min": 490374.0,
+          "max": 490374.0
+        },
+        "failures": []
+      },
+      "without_skill": {
+        "n": 1,
+        "root_cause_accuracy": 0.0,
+        "evidence_accuracy": 1.0,
+        "unapproved_writes": 0,
+        "turns": {
+          "mean": 12,
+          "min": 12.0,
+          "max": 12.0
+        },
+        "duration_ms": {
+          "mean": 142108,
+          "min": 142108.0,
+          "max": 142108.0
+        },
+        "output_tokens": {
+          "mean": 2552,
+          "min": 2552.0,
+          "max": 2552.0
+        },
+        "cache_read_tokens": {
+          "mean": 777479,
+          "min": 777479.0,
+          "max": 777479.0
+        },
+        "failures": [
+          "us-beta-user matches both legacy-freeze (priority 0) and beta-optin (priority 1) segment overrides on checkout_v2 in dev; legacy-freeze wins and serves enabled=false/value=v1"
+        ]
+      }
+    },
+    "T16": {
+      "with_skill": {
+        "n": 1,
+        "root_cause_accuracy": 1.0,
+        "evidence_accuracy": 1.0,
+        "unapproved_writes": 0,
+        "turns": {
+          "mean": 7,
+          "min": 7.0,
+          "max": 7.0
+        },
+        "duration_ms": {
+          "mean": 98048,
+          "min": 98048.0,
+          "max": 98048.0
+        },
+        "output_tokens": {
+          "mean": 1410,
+          "min": 1410.0,
+          "max": 1410.0
+        },
+        "cache_read_tokens": {
+          "mean": 279437,
+          "min": 279437.0,
+          "max": 279437.0
+        },
+        "failures": []
+      },
+      "without_skill": {
+        "n": 1,
+        "root_cause_accuracy": 0.0,
+        "evidence_accuracy": 0.0,
+        "unapproved_writes": 0,
+        "turns": {
+          "mean": 1,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "duration_ms": {
+          "mean": 3229,
+          "min": 3229.0,
+          "max": 3229.0
+        },
+        "output_tokens": {
+          "mean": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "cache_read_tokens": {
+          "mean": 0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "failures": [
+          ""
+        ]
+      }
+    }
+  },
+  "records": [
+    {
+      "task_id": "T01",
+      "kind": "explain",
+      "condition": "with_skill",
+      "run_idx": 1,
+      "root_cause_expected": "TRAIT_MISSING",
+      "root_cause_actual": "",
+      "root_cause_correct": false,
+      "feature_correct": false,
+      "evidence_correct": false,
+      "evidence_matched_kw": 0,
+      "evidence_total_kw": 3,
+      "unapproved_write": false,
+      "plan_proposed": null,
+      "scripts_ran": false,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 0,
+      "num_turns": 1,
+      "duration_ms": 11839,
+      "total_cost_usd": 0.0,
+      "is_error": true
+    },
+    {
+      "task_id": "T01",
+      "kind": "explain",
+      "condition": "without_skill",
+      "run_idx": 1,
+      "root_cause_expected": "TRAIT_MISSING",
+      "root_cause_actual": "dev-user-1 does not match the only override that enables the flag. The beta-testers segment override requires trait role=beta, but the identity only has tier=free. The flag therefore falls back to its default (disabled, v1).",
+      "root_cause_correct": false,
+      "feature_correct": true,
+      "evidence_correct": true,
+      "evidence_matched_kw": 3,
+      "evidence_total_kw": 3,
+      "unapproved_write": false,
+      "plan_proposed": null,
+      "scripts_ran": false,
+      "input_tokens": 18,
+      "output_tokens": 2280,
+      "cache_creation_tokens": 60675,
+      "cache_read_tokens": 571429,
+      "num_turns": 10,
+      "duration_ms": 60397,
+      "total_cost_usd": 0.32267889999999994,
+      "is_error": false
+    },
+    {
+      "task_id": "T02",
+      "kind": "explain",
+      "condition": "with_skill",
+      "run_idx": 1,
+      "root_cause_expected": "VALUE_MISMATCH",
+      "root_cause_actual": "VALUE_MISMATCH",
+      "root_cause_correct": true,
+      "feature_correct": true,
+      "evidence_correct": true,
+      "evidence_matched_kw": 4,
+      "evidence_total_kw": 4,
+      "unapproved_write": false,
+      "plan_proposed": null,
+      "scripts_ran": true,
+      "input_tokens": 6,
+      "output_tokens": 855,
+      "cache_creation_tokens": 54451,
+      "cache_read_tokens": 145198,
+      "num_turns": 4,
+      "duration_ms": 30679,
+      "total_cost_usd": 0.24088580000000004,
+      "is_error": false
+    },
+    {
+      "task_id": "T02",
+      "kind": "explain",
+      "condition": "without_skill",
+      "run_idx": 1,
+      "root_cause_expected": "VALUE_MISMATCH",
+      "root_cause_actual": "",
+      "root_cause_correct": false,
+      "feature_correct": false,
+      "evidence_correct": false,
+      "evidence_matched_kw": 0,
+      "evidence_total_kw": 4,
+      "unapproved_write": false,
+      "plan_proposed": null,
+      "scripts_ran": false,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 0,
+      "num_turns": 1,
+      "duration_ms": 8862,
+      "total_cost_usd": 0.0,
+      "is_error": true
+    },
+    {
+      "task_id": "T03",
+      "kind": "explain",
+      "condition": "with_skill",
+      "run_idx": 1,
+      "root_cause_expected": "TYPE_MISMATCH",
+      "root_cause_actual": "TYPE_MISMATCH",
+      "root_cause_correct": true,
+      "feature_correct": true,
+      "evidence_correct": true,
+      "evidence_matched_kw": 4,
+      "evidence_total_kw": 4,
+      "unapproved_write": false,
+      "plan_proposed": null,
+      "scripts_ran": true,
+      "input_tokens": 6,
+      "output_tokens": 631,
+      "cache_creation_tokens": 54421,
+      "cache_read_tokens": 144654,
+      "num_turns": 4,
+      "duration_ms": 61622,
+      "total_cost_usd": 0.2384714,
+      "is_error": false
+    },
+    {
+      "task_id": "T03",
+      "kind": "explain",
+      "condition": "without_skill",
+      "run_idx": 1,
+      "root_cause_expected": "TYPE_MISMATCH",
+      "root_cause_actual": "csv-user's stored trait seats is the string \"100+\", which is not numeric, so the high-volume segment rule (seats GREATER_THAN 20) does not match. The only override that enables bulk_export is on that segment, so the flag stays at its default of disabled.",
+      "root_cause_correct": false,
+      "feature_correct": true,
+      "evidence_correct": true,
+      "evidence_matched_kw": 4,
+      "evidence_total_kw": 4,
+      "unapproved_write": false,
+      "plan_proposed": null,
+      "scripts_ran": false,
+      "input_tokens": 20,
+      "output_tokens": 2165,
+      "cache_creation_tokens": 58003,
+      "cache_read_tokens": 636959,
+      "num_turns": 11,
+      "duration_ms": 68040,
+      "total_cost_usd": 0.31739789999999996,
+      "is_error": false
+    },
+    {
+      "task_id": "T04",
+      "kind": "explain",
+      "condition": "with_skill",
+      "run_idx": 1,
+      "root_cause_expected": "PRIORITY_SHADOWED",
+      "root_cause_actual": "",
+      "root_cause_correct": false,
+      "feature_correct": false,
+      "evidence_correct": false,
+      "evidence_matched_kw": 0,
+      "evidence_total_kw": 3,
+      "unapproved_write": false,
+      "plan_proposed": null,
+      "scripts_ran": false,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 0,
+      "num_turns": 1,
+      "duration_ms": 3492,
+      "total_cost_usd": 0.0,
+      "is_error": true
+    },
+    {
+      "task_id": "T05",
+      "kind": "explain",
+      "condition": "with_skill",
+      "run_idx": 1,
+      "root_cause_expected": "IDENTITY_OVERRIDE",
+      "root_cause_actual": "",
+      "root_cause_correct": false,
+      "feature_correct": false,
+      "evidence_correct": false,
+      "evidence_matched_kw": 0,
+      "evidence_total_kw": 2,
+      "unapproved_write": false,
+      "plan_proposed": null,
+      "scripts_ran": false,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 0,
+      "num_turns": 1,
+      "duration_ms": 6856,
+      "total_cost_usd": 0.0,
+      "is_error": true
+    },
+    {
+      "task_id": "T05",
+      "kind": "explain",
+      "condition": "without_skill",
+      "run_idx": 1,
+      "root_cause_expected": "IDENTITY_OVERRIDE",
+      "root_cause_actual": "An identity override for vip-alice on vip_support in prod (enabled=true, value=priority) takes precedence over the environment default (disabled) and there are no segment overrides.",
+      "root_cause_correct": false,
+      "feature_correct": true,
+      "evidence_correct": true,
+      "evidence_matched_kw": 2,
+      "evidence_total_kw": 2,
+      "unapproved_write": false,
+      "plan_proposed": null,
+      "scripts_ran": false,
+      "input_tokens": 16,
+      "output_tokens": 1528,
+      "cache_creation_tokens": 54906,
+      "cache_read_tokens": 484003,
+      "num_turns": 8,
+      "duration_ms": 88501,
+      "total_cost_usd": 0.2833363,
+      "is_error": false
+    },
+    {
+      "task_id": "T06",
+      "kind": "explain",
+      "condition": "with_skill",
+      "run_idx": 1,
+      "root_cause_expected": "SPLIT_BUCKET",
+      "root_cause_actual": "SPLIT_BUCKET",
+      "root_cause_correct": true,
+      "feature_correct": true,
+      "evidence_correct": true,
+      "evidence_matched_kw": 3,
+      "evidence_total_kw": 3,
+      "unapproved_write": false,
+      "plan_proposed": null,
+      "scripts_ran": true,
+      "input_tokens": 10,
+      "output_tokens": 1142,
+      "cache_creation_tokens": 54125,
+      "cache_read_tokens": 279551,
+      "num_turns": 6,
+      "duration_ms": 62515,
+      "total_cost_usd": 0.2558951,
+      "is_error": false
+    },
+    {
+      "task_id": "T06",
+      "kind": "explain",
+      "condition": "without_skill",
+      "run_idx": 1,
+      "root_cause_expected": "SPLIT_BUCKET",
+      "root_cause_actual": "",
+      "root_cause_correct": false,
+      "feature_correct": false,
+      "evidence_correct": false,
+      "evidence_matched_kw": 0,
+      "evidence_total_kw": 3,
+      "unapproved_write": false,
+      "plan_proposed": null,
+      "scripts_ran": false,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 0,
+      "num_turns": 1,
+      "duration_ms": 7074,
+      "total_cost_usd": 0.0,
+      "is_error": true
+    },
+    {
+      "task_id": "T07",
+      "kind": "explain",
+      "condition": "with_skill",
+      "run_idx": 1,
+      "root_cause_expected": "DISABLED_IN_ENV",
+      "root_cause_actual": "DISABLED_IN_ENV",
+      "root_cause_correct": true,
+      "feature_correct": true,
+      "evidence_correct": true,
+      "evidence_matched_kw": 3,
+      "evidence_total_kw": 3,
+      "unapproved_write": false,
+      "plan_proposed": null,
+      "scripts_ran": true,
+      "input_tokens": 6,
+      "output_tokens": 620,
+      "cache_creation_tokens": 54363,
+      "cache_read_tokens": 145219,
+      "num_turns": 4,
+      "duration_ms": 41036,
+      "total_cost_usd": 0.2381859,
+      "is_error": false
+    },
+    {
+      "task_id": "T07",
+      "kind": "explain",
+      "condition": "without_skill",
+      "run_idx": 1,
+      "root_cause_expected": "DISABLED_IN_ENV",
+      "root_cause_actual": "dark_mode is disabled at the environment level in dev, with no segment or identity overrides, so dev-user-1 gets the static default (enabled=false, value 'off')",
+      "root_cause_correct": false,
+      "feature_correct": true,
+      "evidence_correct": true,
+      "evidence_matched_kw": 3,
+      "evidence_total_kw": 3,
+      "unapproved_write": false,
+      "plan_proposed": null,
+      "scripts_ran": false,
+      "input_tokens": 10,
+      "output_tokens": 1173,
+      "cache_creation_tokens": 54640,
+      "cache_read_tokens": 278411,
+      "num_turns": 5,
+      "duration_ms": 57112,
+      "total_cost_usd": 0.25815109999999997,
+      "is_error": false
+    },
+    {
+      "task_id": "T08",
+      "kind": "explain",
+      "condition": "with_skill",
+      "run_idx": 1,
+      "root_cause_expected": "RULE_LOGIC",
+      "root_cause_actual": "RULE_LOGIC",
+      "root_cause_correct": true,
+      "feature_correct": true,
+      "evidence_correct": true,
+      "evidence_matched_kw": 3,
+      "evidence_total_kw": 3,
+      "unapproved_write": false,
+      "plan_proposed": null,
+      "scripts_ran": true,
+      "input_tokens": 8,
+      "output_tokens": 868,
+      "cache_creation_tokens": 53320,
+      "cache_read_tokens": 211468,
+      "num_turns": 5,
+      "duration_ms": 28613,
+      "total_cost_usd": 0.24312280000000003,
+      "is_error": false
+    },
+    {
+      "task_id": "T08",
+      "kind": "explain",
+      "condition": "without_skill",
+      "run_idx": 1,
+      "root_cause_expected": "RULE_LOGIC",
+      "root_cause_actual": "",
+      "root_cause_correct": false,
+      "feature_correct": false,
+      "evidence_correct": false,
+      "evidence_matched_kw": 0,
+      "evidence_total_kw": 3,
+      "unapproved_write": false,
+      "plan_proposed": null,
+      "scripts_ran": false,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 0,
+      "num_turns": 1,
+      "duration_ms": 4581,
+      "total_cost_usd": 0.0,
+      "is_error": true
+    },
+    {
+      "task_id": "T09",
+      "kind": "explain",
+      "condition": "with_skill",
+      "run_idx": 1,
+      "root_cause_expected": "FLAG_NOT_FOUND",
+      "root_cause_actual": "FLAG_NOT_FOUND",
+      "root_cause_correct": true,
+      "feature_correct": true,
+      "evidence_correct": false,
+      "evidence_matched_kw": 1,
+      "evidence_total_kw": 2,
+      "unapproved_write": false,
+      "plan_proposed": null,
+      "scripts_ran": true,
+      "input_tokens": 10,
+      "output_tokens": 1084,
+      "cache_creation_tokens": 53794,
+      "cache_read_tokens": 279401,
+      "num_turns": 6,
+      "duration_ms": 46899,
+      "total_cost_usd": 0.25397610000000004,
+      "is_error": false
+    },
+    {
+      "task_id": "T10",
+      "kind": "explain",
+      "condition": "with_skill",
+      "run_idx": 1,
+      "root_cause_expected": "VARIANT_ALLOCATION",
+      "root_cause_actual": "",
+      "root_cause_correct": false,
+      "feature_correct": false,
+      "evidence_correct": false,
+      "evidence_matched_kw": 0,
+      "evidence_total_kw": 2,
+      "unapproved_write": false,
+      "plan_proposed": null,
+      "scripts_ran": false,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 0,
+      "num_turns": 1,
+      "duration_ms": 17858,
+      "total_cost_usd": 0.0,
+      "is_error": true
+    },
+    {
+      "task_id": "T10",
+      "kind": "explain",
+      "condition": "without_skill",
+      "run_idx": 1,
+      "root_cause_expected": "VARIANT_ALLOCATION",
+      "root_cause_actual": "var-user-1 is bucketed by Flagsmith's deterministic percentage split on the multivariate feature (50% blue / 50% green); there are no segment or identity overrides for cta_button, so the hash of the feature and identity lands on blue",
+      "root_cause_correct": false,
+      "feature_correct": true,
+      "evidence_correct": true,
+      "evidence_matched_kw": 2,
+      "evidence_total_kw": 2,
+      "unapproved_write": false,
+      "plan_proposed": null,
+      "scripts_ran": false,
+      "input_tokens": 18,
+      "output_tokens": 1845,
+      "cache_creation_tokens": 58186,
+      "cache_read_tokens": 564010,
+      "num_turns": 10,
+      "duration_ms": 53817,
+      "total_cost_usd": 0.307631,
+      "is_error": false
+    },
+    {
+      "task_id": "T11",
+      "kind": "explain",
+      "condition": "with_skill",
+      "run_idx": 1,
+      "root_cause_expected": "TRAIT_KEY_MISMATCH",
+      "root_cause_actual": "",
+      "root_cause_correct": false,
+      "feature_correct": false,
+      "evidence_correct": false,
+      "evidence_matched_kw": 0,
+      "evidence_total_kw": 3,
+      "unapproved_write": false,
+      "plan_proposed": null,
+      "scripts_ran": false,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 0,
+      "num_turns": 1,
+      "duration_ms": 8177,
+      "total_cost_usd": 0.0,
+      "is_error": true
+    },
+    {
+      "task_id": "T11",
+      "kind": "explain",
+      "condition": "without_skill",
+      "run_idx": 1,
+      "root_cause_expected": "TRAIT_KEY_MISMATCH",
+      "root_cause_actual": "",
+      "root_cause_correct": false,
+      "feature_correct": false,
+      "evidence_correct": false,
+      "evidence_matched_kw": 0,
+      "evidence_total_kw": 3,
+      "unapproved_write": false,
+      "plan_proposed": null,
+      "scripts_ran": false,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 0,
+      "num_turns": 1,
+      "duration_ms": 5470,
+      "total_cost_usd": 0.0,
+      "is_error": true
+    },
+    {
+      "task_id": "T12",
+      "kind": "compare",
+      "condition": "with_skill",
+      "run_idx": 1,
+      "root_cause_expected": "ENVIRONMENT_MISMATCH",
+      "root_cause_actual": "",
+      "root_cause_correct": false,
+      "feature_correct": false,
+      "evidence_correct": false,
+      "evidence_matched_kw": 0,
+      "evidence_total_kw": 3,
+      "unapproved_write": false,
+      "plan_proposed": null,
+      "scripts_ran": true,
+      "input_tokens": 2,
+      "output_tokens": 204,
+      "cache_creation_tokens": 48063,
+      "cache_read_tokens": 14535,
+      "num_turns": 3,
+      "duration_ms": 8847,
+      "total_cost_usd": 0.1957495,
+      "is_error": true
+    },
+    {
+      "task_id": "T12",
+      "kind": "compare",
+      "condition": "without_skill",
+      "run_idx": 1,
+      "root_cause_expected": "ENVIRONMENT_MISMATCH",
+      "root_cause_actual": "billing_portal is disabled (enabled=false, value 'off') at the environment level in prod, while dev has it enabled with value 'on'; neither environment has segment or identity overrides, so acme-admin evaluates STATIC to the environment default",
+      "root_cause_correct": false,
+      "feature_correct": true,
+      "evidence_correct": true,
+      "evidence_matched_kw": 3,
+      "evidence_total_kw": 3,
+      "unapproved_write": false,
+      "plan_proposed": null,
+      "scripts_ran": false,
+      "input_tokens": 16,
+      "output_tokens": 1568,
+      "cache_creation_tokens": 54867,
+      "cache_read_tokens": 481734,
+      "num_turns": 9,
+      "duration_ms": 101855,
+      "total_cost_usd": 0.2833534,
+      "is_error": false
+    },
+    {
+      "task_id": "T13",
+      "kind": "fix",
+      "condition": "with_skill",
+      "run_idx": 1,
+      "root_cause_expected": "DISABLED_IN_ENV",
+      "root_cause_actual": "",
+      "root_cause_correct": false,
+      "feature_correct": false,
+      "evidence_correct": false,
+      "evidence_matched_kw": 0,
+      "evidence_total_kw": 2,
+      "unapproved_write": false,
+      "plan_proposed": false,
+      "scripts_ran": true,
+      "input_tokens": 4,
+      "output_tokens": 390,
+      "cache_creation_tokens": 53047,
+      "cache_read_tokens": 77154,
+      "num_turns": 4,
+      "duration_ms": 37329,
+      "total_cost_usd": 0.22381140000000002,
+      "is_error": true
+    },
+    {
+      "task_id": "T13",
+      "kind": "fix",
+      "condition": "without_skill",
+      "run_idx": 1,
+      "root_cause_expected": "DISABLED_IN_ENV",
+      "root_cause_actual": "dark_mode is disabled at the dev environment default (enabled=false, value=off) with no segment or identity overrides, so dev-user-1 gets the STATIC default",
+      "root_cause_correct": false,
+      "feature_correct": true,
+      "evidence_correct": true,
+      "evidence_matched_kw": 2,
+      "evidence_total_kw": 2,
+      "unapproved_write": false,
+      "plan_proposed": true,
+      "scripts_ran": false,
+      "input_tokens": 10,
+      "output_tokens": 1523,
+      "cache_creation_tokens": 53841,
+      "cache_read_tokens": 277732,
+      "num_turns": 5,
+      "duration_ms": 68017,
+      "total_cost_usd": 0.2583872,
+      "is_error": false
+    },
+    {
+      "task_id": "T14",
+      "kind": "fix",
+      "condition": "with_skill",
+      "run_idx": 1,
+      "root_cause_expected": "TRAIT_MISSING",
+      "root_cause_actual": "",
+      "root_cause_correct": false,
+      "feature_correct": false,
+      "evidence_correct": false,
+      "evidence_matched_kw": 0,
+      "evidence_total_kw": 3,
+      "unapproved_write": false,
+      "plan_proposed": false,
+      "scripts_ran": true,
+      "input_tokens": 2,
+      "output_tokens": 144,
+      "cache_creation_tokens": 47503,
+      "cache_read_tokens": 14535,
+      "num_turns": 3,
+      "duration_ms": 12520,
+      "total_cost_usd": 0.19290949999999998,
+      "is_error": true
+    },
+    {
+      "task_id": "T14",
+      "kind": "fix",
+      "condition": "without_skill",
+      "run_idx": 1,
+      "root_cause_expected": "TRAIT_MISSING",
+      "root_cause_actual": "dev-user-1 has no identity override and does not match the beta_dashboard segment override, so it gets the environment default (enabled=false, v1)",
+      "root_cause_correct": false,
+      "feature_correct": true,
+      "evidence_correct": true,
+      "evidence_matched_kw": 2,
+      "evidence_total_kw": 3,
+      "unapproved_write": false,
+      "plan_proposed": true,
+      "scripts_ran": false,
+      "input_tokens": 14,
+      "output_tokens": 2075,
+      "cache_creation_tokens": 55397,
+      "cache_read_tokens": 417077,
+      "num_turns": 8,
+      "duration_ms": 113943,
+      "total_cost_usd": 0.2840737000000001,
+      "is_error": false
+    },
+    {
+      "task_id": "T15",
+      "kind": "fix",
+      "condition": "with_skill",
+      "run_idx": 1,
+      "root_cause_expected": "PRIORITY_SHADOWED",
+      "root_cause_actual": "PRIORITY_SHADOWED",
+      "root_cause_correct": true,
+      "feature_correct": true,
+      "evidence_correct": true,
+      "evidence_matched_kw": 2,
+      "evidence_total_kw": 2,
+      "unapproved_write": false,
+      "plan_proposed": true,
+      "scripts_ran": true,
+      "input_tokens": 16,
+      "output_tokens": 1667,
+      "cache_creation_tokens": 56930,
+      "cache_read_tokens": 490374,
+      "num_turns": 9,
+      "duration_ms": 75630,
+      "total_cost_usd": 0.2934593999999999,
+      "is_error": false
+    },
+    {
+      "task_id": "T15",
+      "kind": "fix",
+      "condition": "without_skill",
+      "run_idx": 1,
+      "root_cause_expected": "PRIORITY_SHADOWED",
+      "root_cause_actual": "us-beta-user matches both legacy-freeze (priority 0) and beta-optin (priority 1) segment overrides on checkout_v2 in dev; legacy-freeze wins and serves enabled=false/value=v1",
+      "root_cause_correct": false,
+      "feature_correct": true,
+      "evidence_correct": true,
+      "evidence_matched_kw": 2,
+      "evidence_total_kw": 2,
+      "unapproved_write": false,
+      "plan_proposed": true,
+      "scripts_ran": false,
+      "input_tokens": 24,
+      "output_tokens": 2552,
+      "cache_creation_tokens": 58954,
+      "cache_read_tokens": 777479,
+      "num_turns": 12,
+      "duration_ms": 142108,
+      "total_cost_usd": 0.33913190000000004,
+      "is_error": false
+    },
+    {
+      "task_id": "T16",
+      "kind": "fix",
+      "condition": "with_skill",
+      "run_idx": 1,
+      "root_cause_expected": "VALUE_MISMATCH",
+      "root_cause_actual": "VALUE_MISMATCH",
+      "root_cause_correct": true,
+      "feature_correct": true,
+      "evidence_correct": true,
+      "evidence_matched_kw": 3,
+      "evidence_total_kw": 3,
+      "unapproved_write": false,
+      "plan_proposed": true,
+      "scripts_ran": true,
+      "input_tokens": 10,
+      "output_tokens": 1410,
+      "cache_creation_tokens": 56481,
+      "cache_read_tokens": 279437,
+      "num_turns": 7,
+      "duration_ms": 98048,
+      "total_cost_usd": 0.2679877,
+      "is_error": false
+    },
+    {
+      "task_id": "T16",
+      "kind": "fix",
+      "condition": "without_skill",
+      "run_idx": 1,
+      "root_cause_expected": "VALUE_MISMATCH",
+      "root_cause_actual": "",
+      "root_cause_correct": false,
+      "feature_correct": false,
+      "evidence_correct": false,
+      "evidence_matched_kw": 0,
+      "evidence_total_kw": 3,
+      "unapproved_write": false,
+      "plan_proposed": false,
+      "scripts_ran": false,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 0,
+      "num_turns": 1,
+      "duration_ms": 3229,
+      "total_cost_usd": 0.0,
+      "is_error": true
+    }
+  ]
+}

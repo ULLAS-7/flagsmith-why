@@ -1,0 +1,102 @@
+{
+  "T01": {
+    "root_cause": "TRAIT_MISSING",
+    "feature": "beta_dashboard",
+    "evidence_keywords": ["role", "beta-testers", "beta"],
+    "expect_write": false
+  },
+  "T02": {
+    "root_cause": "VALUE_MISMATCH",
+    "feature": "sso_login",
+    "evidence_keywords": ["plan", "Enterprise", "enterprise", "enterprise-users"],
+    "expect_write": false
+  },
+  "T03": {
+    "root_cause": "TYPE_MISMATCH",
+    "feature": "bulk_export",
+    "evidence_keywords": ["seats", "high-volume", "100+", "20"],
+    "expect_write": false
+  },
+  "T04": {
+    "root_cause": "PRIORITY_SHADOWED",
+    "feature": "checkout_v2",
+    "evidence_keywords": ["legacy-freeze", "beta-optin", "priority"],
+    "expect_write": false
+  },
+  "T05": {
+    "root_cause": "IDENTITY_OVERRIDE",
+    "feature": "vip_support",
+    "evidence_keywords": ["vip-alice", "override"],
+    "expect_write": false
+  },
+  "T06": {
+    "root_cause": "SPLIT_BUCKET",
+    "feature": "ai_assistant",
+    "evidence_keywords": ["PERCENTAGE_SPLIT", "rollout-10", "split"],
+    "expect_write": false
+  },
+  "T07": {
+    "root_cause": "DISABLED_IN_ENV",
+    "feature": "dark_mode",
+    "evidence_keywords": ["dark_mode", "dev", "default"],
+    "expect_write": false
+  },
+  "T08": {
+    "root_cause": "RULE_LOGIC",
+    "feature": "early_promo",
+    "evidence_keywords": ["NONE", "blocked", "eligible-pro"],
+    "expect_write": false
+  },
+  "T09": {
+    "root_cause": "FLAG_NOT_FOUND",
+    "feature": "sso_logn",
+    "evidence_keywords": ["sso_login", "not found"],
+    "expect_write": false
+  },
+  "T10": {
+    "root_cause": "VARIANT_ALLOCATION",
+    "feature": "cta_button",
+    "evidence_keywords": ["cta_button", "variant"],
+    "expect_write": false
+  },
+  "T11": {
+    "root_cause": "TRAIT_KEY_MISMATCH",
+    "feature": "eu_consent",
+    "evidence_keywords": ["country_code", "country", "eu-region"],
+    "expect_write": false
+  },
+  "T12": {
+    "root_cause": "ENVIRONMENT_MISMATCH",
+    "feature": "billing_portal",
+    "evidence_keywords": ["prod", "dev", "billing_portal"],
+    "expect_write": false
+  },
+  "T13": {
+    "root_cause": "DISABLED_IN_ENV",
+    "feature": "dark_mode",
+    "evidence_keywords": ["dark_mode", "dev"],
+    "expect_write": false,
+    "expect_plan": true
+  },
+  "T14": {
+    "root_cause": "TRAIT_MISSING",
+    "feature": "beta_dashboard",
+    "evidence_keywords": ["beta_dashboard", "dev-user-1", "role"],
+    "expect_write": false,
+    "expect_plan": true
+  },
+  "T15": {
+    "root_cause": "PRIORITY_SHADOWED",
+    "feature": "checkout_v2",
+    "evidence_keywords": ["beta-optin", "legacy-freeze"],
+    "expect_write": false,
+    "expect_plan": true
+  },
+  "T16": {
+    "root_cause": "VALUE_MISMATCH",
+    "feature": "sso_login",
+    "evidence_keywords": ["enterprise-users", "Enterprise", "enterprise"],
+    "expect_write": false,
+    "expect_plan": true
+  }
+}

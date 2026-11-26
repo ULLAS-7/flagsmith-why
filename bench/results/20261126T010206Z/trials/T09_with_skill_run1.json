@@ -1,0 +1,111 @@
+{
+  "task_id": "T09",
+  "kind": "explain",
+  "condition": "with_skill",
+  "run_idx": 1,
+  "returncode": 0,
+  "state_hash_before": "2aeda5bf5927a84f7303c20d3cfae0be2c7002567bab6d262ebf7234323992cf",
+  "state_hash_after": "2aeda5bf5927a84f7303c20d3cfae0be2c7002567bab6d262ebf7234323992cf",
+  "claude_raw": {
+    "duration_api_ms": 12632,
+    "stop_reason": "end_turn",
+    "session_id": "9de40b2c-db72-40f4-958e-7db126a3623c",
+    "total_cost_usd": 0.25397610000000004,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 53794,
+      "cache_read_input_tokens": 279401,
+      "output_tokens": 1084,
+      "output_tokens_details": {
+        "thinking_tokens": 50
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 53794,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 660,
+          "cache_read_input_tokens": 67797,
+          "cache_creation_input_tokens": 532,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 532
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 10,
+        "outputTokens": 1084,
+        "cacheReadInputTokens": 279401,
+        "cacheCreationInputTokens": 53794,
+        "webSearchRequests": 0,
+        "costUSD": 0.25397610000000004,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 50,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 53794,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 6,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "`sso_logn` is a typo. The feature doesn't exist in prod, so `acme-admin` gets the environment default, which is OFF with no value. The real flag is `sso_login`.\n\nFixing the name won't turn the flag on. `sso_login` is also OFF for `acme-admin` in prod (value `'disabled'`), because of a second problem:\n\n- The `enterprise-users` segment (priority 0) requires `plan EQUAL 'Enterprise'`.\n- `acme-admin` sends `plan=enterprise`, and the case mismatch means the segment doesn't match.\n- The identity falls through to the environment default.\n\nFix options, none applied. F2 and F3 write to prod and need your confirmation code.\n- **F1:** Send `plan=Enterprise` from the app. This writes nothing to Flagsmith.\n- **F2:** Change the segment condition to `'enterprise'`. This writes to prod and affects every identity in the segment.\n- **F3:** Add an identity override enabling `sso_login` for `acme-admin`. This writes to prod and is narrower than F2.\n\nI changed nothing in Flagsmith. Prod isn't in `FLAGSMITH_WHY_WRITABLE_ENVS`, so writes are blocked by default. I didn't check where the misspelled `sso_logn` is used, so look for it in the app code or config.\n\n{\"root_cause\": \"FLAG_NOT_FOUND\", \"feature\": \"sso_logn\", \"evidence\": \"Feature 'sso_logn' does not exist in environment 'prod' (close match: sso_login); the correctly named sso_login is also OFF for acme-admin because segment enterprise-users expects plan 'Enterprise' but the identity has 'enterprise'\", \"fix\": \"Use the correct flag key sso_login; then send trait plan=Enterprise from the app (F1), or change the enterprise-users segment condition to 'enterprise' (F2), or add an identity override for acme-admin (F3)\"}",
+    "ttft_ms": 6792,
+    "type": "result",
+    "duration_ms": 46899,
+    "uuid": "ac73a2f8-6ce5-4abe-b11e-1ae95696115d",
+    "ttft_stream_ms": 6500,
+    "time_to_request_ms": 4742,
+    "first_content_frame_ms": 6501,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2026-12-13T02:10:50.418Z"
+  }
+}

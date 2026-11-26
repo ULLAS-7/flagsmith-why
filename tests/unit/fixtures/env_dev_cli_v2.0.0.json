@@ -1,0 +1,450 @@
+{
+  "allow_client_traits": true,
+  "api_key": "<REDACTED_DEV_KEY>",
+  "feature_states": [
+    {
+      "django_id": 1,
+      "enabled": false,
+      "feature": {
+        "id": 1,
+        "name": "sso_login",
+        "type": "STANDARD"
+      },
+      "feature_segment": null,
+      "feature_state_value": "disabled",
+      "featurestate_uuid": "b7bfc120-7fc8-471f-8ff1-525088df7484",
+      "multivariate_feature_state_values": []
+    },
+    {
+      "django_id": 4,
+      "enabled": false,
+      "feature": {
+        "id": 2,
+        "name": "beta_dashboard",
+        "type": "STANDARD"
+      },
+      "feature_segment": null,
+      "feature_state_value": "v1",
+      "featurestate_uuid": "b48f3755-c082-4bef-87d5-4ec8073acbd3",
+      "multivariate_feature_state_values": []
+    },
+    {
+      "django_id": 7,
+      "enabled": false,
+      "feature": {
+        "id": 3,
+        "name": "dark_mode",
+        "type": "STANDARD"
+      },
+      "feature_segment": null,
+      "feature_state_value": "off",
+      "featurestate_uuid": "1a7a63d8-64f6-469e-ae98-277686e60573",
+      "multivariate_feature_state_values": []
+    },
+    {
+      "django_id": 9,
+      "enabled": false,
+      "feature": {
+        "id": 4,
+        "name": "bulk_export",
+        "type": "STANDARD"
+      },
+      "feature_segment": null,
+      "feature_state_value": "disabled",
+      "featurestate_uuid": "80d1904e-f376-4e00-bc08-855e0a8bf827",
+      "multivariate_feature_state_values": []
+    },
+    {
+      "django_id": 12,
+      "enabled": false,
+      "feature": {
+        "id": 5,
+        "name": "checkout_v2",
+        "type": "STANDARD"
+      },
+      "feature_segment": null,
+      "feature_state_value": "v1",
+      "featurestate_uuid": "24d1fa4b-f329-4dc4-bf78-539d7cbd4278",
+      "multivariate_feature_state_values": []
+    },
+    {
+      "django_id": 16,
+      "enabled": false,
+      "feature": {
+        "id": 6,
+        "name": "vip_support",
+        "type": "STANDARD"
+      },
+      "feature_segment": null,
+      "feature_state_value": "standard",
+      "featurestate_uuid": "6dbad483-b2a9-4b8c-a2ff-69f5f0b40121",
+      "multivariate_feature_state_values": []
+    },
+    {
+      "django_id": 19,
+      "enabled": false,
+      "feature": {
+        "id": 7,
+        "name": "ai_assistant",
+        "type": "STANDARD"
+      },
+      "feature_segment": null,
+      "feature_state_value": "off",
+      "featurestate_uuid": "db10c8c2-925a-4371-b719-6104660caeb4",
+      "multivariate_feature_state_values": []
+    },
+    {
+      "django_id": 22,
+      "enabled": false,
+      "feature": {
+        "id": 8,
+        "name": "early_promo",
+        "type": "STANDARD"
+      },
+      "feature_segment": null,
+      "feature_state_value": "none",
+      "featurestate_uuid": "f8af4029-4895-4af0-9bd5-2f9dace84148",
+      "multivariate_feature_state_values": []
+    },
+    {
+      "django_id": 25,
+      "enabled": true,
+      "feature": {
+        "id": 9,
+        "name": "cta_button",
+        "type": "MULTIVARIATE"
+      },
+      "feature_segment": null,
+      "feature_state_value": "control",
+      "featurestate_uuid": "7c15fa46-e345-421a-b96a-a97b9f8ed084",
+      "multivariate_feature_state_values": [
+        {
+          "id": 1,
+          "multivariate_feature_option": {
+            "id": 1,
+            "key": "green",
+            "value": "green"
+          },
+          "mv_fs_value_uuid": "966f3733-1ab0-4a4b-aed9-640167ba451d",
+          "percentage_allocation": 50
+        },
+        {
+          "id": 3,
+          "multivariate_feature_option": {
+            "id": 2,
+            "key": "blue",
+            "value": "blue"
+          },
+          "mv_fs_value_uuid": "a3ffb229-3604-4b10-91d8-70a1c9fc147e",
+          "percentage_allocation": 50
+        }
+      ]
+    },
+    {
+      "django_id": 27,
+      "enabled": false,
+      "feature": {
+        "id": 10,
+        "name": "eu_consent",
+        "type": "STANDARD"
+      },
+      "feature_segment": null,
+      "feature_state_value": "off",
+      "featurestate_uuid": "d7d993dd-2c46-4e7c-b0e5-12d7cbc0504e",
+      "multivariate_feature_state_values": []
+    },
+    {
+      "django_id": 30,
+      "enabled": true,
+      "feature": {
+        "id": 11,
+        "name": "billing_portal",
+        "type": "STANDARD"
+      },
+      "feature_segment": null,
+      "feature_state_value": "on",
+      "featurestate_uuid": "66755e06-80fe-4eec-bc66-2f90692ee642",
+      "multivariate_feature_state_values": []
+    }
+  ],
+  "hide_disabled_flags": null,
+  "hide_sensitive_data": false,
+  "id": 1,
+  "identity_overrides": [],
+  "name": "dev",
+  "project": {
+    "enable_realtime_updates": false,
+    "hide_disabled_flags": false,
+    "id": 1,
+    "name": "skill-bench",
+    "organisation": {
+      "feature_analytics": false,
+      "id": 1,
+      "name": "Skill Bench Org",
+      "persist_trait_data": true,
+      "stop_serving_flags": false
+    },
+    "segments": [
+      {
+        "feature_states": [],
+        "id": 1,
+        "name": "enterprise-users",
+        "rules": [
+          {
+            "conditions": [
+              {
+                "operator": "EQUAL",
+                "property_": "plan",
+                "value": "Enterprise"
+              }
+            ],
+            "rules": [],
+            "type": "ALL"
+          }
+        ]
+      },
+      {
+        "feature_states": [
+          {
+            "django_id": 6,
+            "enabled": true,
+            "feature": {
+              "id": 2,
+              "name": "beta_dashboard",
+              "type": "STANDARD"
+            },
+            "feature_segment": {
+              "priority": 0
+            },
+            "feature_state_value": "v2",
+            "featurestate_uuid": "eb5fcc21-ca51-490f-9246-b552fe48359b",
+            "multivariate_feature_state_values": []
+          }
+        ],
+        "id": 2,
+        "name": "beta-testers",
+        "rules": [
+          {
+            "conditions": [
+              {
+                "operator": "EQUAL",
+                "property_": "role",
+                "value": "beta"
+              }
+            ],
+            "rules": [],
+            "type": "ALL"
+          }
+        ]
+      },
+      {
+        "feature_states": [
+          {
+            "django_id": 11,
+            "enabled": true,
+            "feature": {
+              "id": 4,
+              "name": "bulk_export",
+              "type": "STANDARD"
+            },
+            "feature_segment": {
+              "priority": 0
+            },
+            "feature_state_value": "enabled",
+            "featurestate_uuid": "b14cf6d1-00d7-4d8a-a7bb-4e37e6bbfb06",
+            "multivariate_feature_state_values": []
+          }
+        ],
+        "id": 3,
+        "name": "high-volume",
+        "rules": [
+          {
+            "conditions": [
+              {
+                "operator": "GREATER_THAN",
+                "property_": "seats",
+                "value": "20"
+              }
+            ],
+            "rules": [],
+            "type": "ALL"
+          }
+        ]
+      },
+      {
+        "feature_states": [
+          {
+            "django_id": 14,
+            "enabled": false,
+            "feature": {
+              "id": 5,
+              "name": "checkout_v2",
+              "type": "STANDARD"
+            },
+            "feature_segment": {
+              "priority": 0
+            },
+            "feature_state_value": "v1",
+            "featurestate_uuid": "3d15fab2-e511-42fa-8e2f-b7fa39220f36",
+            "multivariate_feature_state_values": []
+          }
+        ],
+        "id": 4,
+        "name": "legacy-freeze",
+        "rules": [
+          {
+            "conditions": [
+              {
+                "operator": "EQUAL",
+                "property_": "region",
+                "value": "us"
+              }
+            ],
+            "rules": [],
+            "type": "ALL"
+          }
+        ]
+      },
+      {
+        "feature_states": [
+          {
+            "django_id": 15,
+            "enabled": true,
+            "feature": {
+              "id": 5,
+              "name": "checkout_v2",
+              "type": "STANDARD"
+            },
+            "feature_segment": {
+              "priority": 1
+            },
+            "feature_state_value": "v2",
+            "featurestate_uuid": "416cac15-7310-4fc2-8535-3c3b70209ba0",
+            "multivariate_feature_state_values": []
+          }
+        ],
+        "id": 5,
+        "name": "beta-optin",
+        "rules": [
+          {
+            "conditions": [
+              {
+                "operator": "EQUAL",
+                "property_": "beta",
+                "value": "true"
+              }
+            ],
+            "rules": [],
+            "type": "ALL"
+          }
+        ]
+      },
+      {
+        "feature_states": [
+          {
+            "django_id": 21,
+            "enabled": true,
+            "feature": {
+              "id": 7,
+              "name": "ai_assistant",
+              "type": "STANDARD"
+            },
+            "feature_segment": {
+              "priority": 0
+            },
+            "feature_state_value": "on",
+            "featurestate_uuid": "253de4d1-e15f-46e4-a8d9-dea30995fc62",
+            "multivariate_feature_state_values": []
+          }
+        ],
+        "id": 6,
+        "name": "rollout-10",
+        "rules": [
+          {
+            "conditions": [
+              {
+                "operator": "PERCENTAGE_SPLIT",
+                "property_": null,
+                "value": "10"
+              }
+            ],
+            "rules": [],
+            "type": "ALL"
+          }
+        ]
+      },
+      {
+        "feature_states": [
+          {
+            "django_id": 24,
+            "enabled": true,
+            "feature": {
+              "id": 8,
+              "name": "early_promo",
+              "type": "STANDARD"
+            },
+            "feature_segment": {
+              "priority": 0
+            },
+            "feature_state_value": "promo20",
+            "featurestate_uuid": "168f86ce-f0b9-4abc-b2f4-0bdd748852e1",
+            "multivariate_feature_state_values": []
+          }
+        ],
+        "id": 7,
+        "name": "eligible-pro",
+        "rules": [
+          {
+            "conditions": [
+              {
+                "operator": "EQUAL",
+                "property_": "blocked",
+                "value": "true"
+              }
+            ],
+            "rules": [],
+            "type": "NONE"
+          }
+        ]
+      },
+      {
+        "feature_states": [
+          {
+            "django_id": 29,
+            "enabled": true,
+            "feature": {
+              "id": 10,
+              "name": "eu_consent",
+              "type": "STANDARD"
+            },
+            "feature_segment": {
+              "priority": 0
+            },
+            "feature_state_value": "on",
+            "featurestate_uuid": "bb68d133-6d01-44d5-a06a-c893f280a1f9",
+            "multivariate_feature_state_values": []
+          }
+        ],
+        "id": 8,
+        "name": "eu-region",
+        "rules": [
+          {
+            "conditions": [
+              {
+                "operator": "EQUAL",
+                "property_": "country_code",
+                "value": "DE"
+              }
+            ],
+            "rules": [],
+            "type": "ALL"
+          }
+        ]
+      }
+    ],
+    "server_key_only_feature_ids": []
+  },
+  "updated_at": "2026-11-26T00:48:51.951629+00:00",
+  "use_identity_composite_key_for_hashing": true,
+  "use_identity_overrides_in_local_eval": true
+}

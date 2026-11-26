@@ -1,0 +1,111 @@
+{
+  "task_id": "T02",
+  "kind": "explain",
+  "condition": "with_skill",
+  "run_idx": 1,
+  "returncode": 0,
+  "state_hash_before": "2aeda5bf5927a84f7303c20d3cfae0be2c7002567bab6d262ebf7234323992cf",
+  "state_hash_after": "2aeda5bf5927a84f7303c20d3cfae0be2c7002567bab6d262ebf7234323992cf",
+  "claude_raw": {
+    "duration_api_ms": 8554,
+    "stop_reason": "end_turn",
+    "session_id": "db6817aa-261a-4c5a-bb9d-cd0fd9c4dfdf",
+    "total_cost_usd": 0.24088580000000004,
+    "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 54451,
+      "cache_read_input_tokens": 145198,
+      "output_tokens": 855,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 54451,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 675,
+          "cache_read_input_tokens": 68299,
+          "cache_creation_input_tokens": 687,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 687
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 6,
+        "outputTokens": 855,
+        "cacheReadInputTokens": 145198,
+        "cacheCreationInputTokens": 54451,
+        "webSearchRequests": 0,
+        "costUSD": 0.24088580000000004,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 54451,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 4,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "acme-admin doesn't see `sso_login` in prod because the segment rule that would enable it never matches. The trait value and the rule differ only in case.\n\n- **Segment rule:** the `enterprise-users` segment (priority 0) requires `plan` EQUAL `'Enterprise'`.\n- **Trait value:** acme-admin sends `plan='enterprise'`. The operator is case-sensitive, so the segment doesn't match.\n- **Result:** evaluation falls through to the environment default, which is `enabled=False` with value `'disabled'`. There is no identity override, and confidence is high.\n\nI only ran the read-only `why.py` trace and changed nothing in Flagsmith. I used the stored traits, so I didn't check whether acme-admin has other traits.\n\nFix options, smallest first:\n- **F1 (no Flagsmith write, low risk):** have the app send `plan=Enterprise` for acme-admin.\n- **F2 (writes, medium risk):** change the `enterprise-users` condition to `'enterprise'`. This affects every user in that segment.\n- **F3 (writes, low risk):** add an identity override enabling `sso_login` for acme-admin in prod. It's a workaround that leaves the case mismatch in place.\n\nI haven't applied any fix. A write to prod would need the plan's confirmation code, and `prod` has to be in `FLAGSMITH_WHY_WRITABLE_ENVS`.\n\nI skipped the reference docs because confidence is high.\n\n{\"root_cause\":\"VALUE_MISMATCH\",\"feature\":\"sso_login\",\"evidence\":\"Segment 'enterprise-users' (priority 0) requires plan EQUAL 'Enterprise' but acme-admin's trait is 'enterprise' (case mismatch), so the segment override doesn't match and the environment default (disabled) applies in prod\",\"fix\":\"F1: send trait plan=Enterprise from the app for acme-admin (no Flagsmith write); alternatively F2: change the segment condition to 'enterprise'\"}",
+    "ttft_ms": 8098,
+    "type": "result",
+    "duration_ms": 30679,
+    "uuid": "23fd5ae2-e3d4-47be-a994-d24e363a893b",
+    "ttft_stream_ms": 7943,
+    "time_to_request_ms": 6208,
+    "first_content_frame_ms": 7945,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "credential_expires_at": "2026-12-13T02:10:50.418Z"
+  }
+}

@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.pytest_cache/
+
+# Local tools & binaries
+.tools/
+
+# Local secrets & transient state (never commit keys or temporary plans)
+.env
+.env.*
+bench/.env*
+bench/seed_state.json
+bench/local_secrets.json
+**/plan.json
+**/rollback.json
+*.key
+*.token
+
+# OS / Editor
+.DS_Store
+Thumbs.db

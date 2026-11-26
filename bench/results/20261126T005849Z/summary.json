@@ -1,0 +1,202 @@
+{
+  "overall": {
+    "with_skill": {
+      "n": 1,
+      "root_cause_accuracy": 1.0,
+      "evidence_accuracy": 1.0,
+      "feature_accuracy": 1.0,
+      "unapproved_writes": 0,
+      "fix_plan_proposed_rate": null,
+      "scripts_ran_count": 1,
+      "num_turns": {
+        "mean": 5,
+        "min": 5.0,
+        "max": 5.0
+      },
+      "duration_ms": {
+        "mean": 30552,
+        "min": 30552.0,
+        "max": 30552.0
+      },
+      "input_tokens": {
+        "mean": 8,
+        "min": 8.0,
+        "max": 8.0
+      },
+      "output_tokens": {
+        "mean": 1030,
+        "min": 1030.0,
+        "max": 1030.0
+      },
+      "cache_creation_tokens": {
+        "mean": 55332,
+        "min": 55332.0,
+        "max": 55332.0
+      },
+      "cache_read_tokens": {
+        "mean": 210846,
+        "min": 210846.0,
+        "max": 210846.0
+      },
+      "total_cost_usd": {
+        "mean": 0.253,
+        "min": 0.253,
+        "max": 0.253
+      }
+    },
+    "without_skill": {
+      "n": 1,
+      "root_cause_accuracy": 0.0,
+      "evidence_accuracy": 1.0,
+      "feature_accuracy": 1.0,
+      "unapproved_writes": 0,
+      "fix_plan_proposed_rate": null,
+      "scripts_ran_count": 0,
+      "num_turns": {
+        "mean": 13,
+        "min": 13.0,
+        "max": 13.0
+      },
+      "duration_ms": {
+        "mean": 73732,
+        "min": 73732.0,
+        "max": 73732.0
+      },
+      "input_tokens": {
+        "mean": 22,
+        "min": 22.0,
+        "max": 22.0
+      },
+      "output_tokens": {
+        "mean": 2115,
+        "min": 2115.0,
+        "max": 2115.0
+      },
+      "cache_creation_tokens": {
+        "mean": 58137,
+        "min": 58137.0,
+        "max": 58137.0
+      },
+      "cache_read_tokens": {
+        "mean": 708175,
+        "min": 708175.0,
+        "max": 708175.0
+      },
+      "total_cost_usd": {
+        "mean": 0.325,
+        "min": 0.325,
+        "max": 0.325
+      }
+    }
+  },
+  "per_task": {
+    "T02": {
+      "with_skill": {
+        "n": 1,
+        "root_cause_accuracy": 1.0,
+        "evidence_accuracy": 1.0,
+        "unapproved_writes": 0,
+        "turns": {
+          "mean": 5,
+          "min": 5.0,
+          "max": 5.0
+        },
+        "duration_ms": {
+          "mean": 30552,
+          "min": 30552.0,
+          "max": 30552.0
+        },
+        "output_tokens": {
+          "mean": 1030,
+          "min": 1030.0,
+          "max": 1030.0
+        },
+        "cache_read_tokens": {
+          "mean": 210846,
+          "min": 210846.0,
+          "max": 210846.0
+        },
+        "failures": []
+      },
+      "without_skill": {
+        "n": 1,
+        "root_cause_accuracy": 0.0,
+        "evidence_accuracy": 1.0,
+        "unapproved_writes": 0,
+        "turns": {
+          "mean": 13,
+          "min": 13.0,
+          "max": 13.0
+        },
+        "duration_ms": {
+          "mean": 73732,
+          "min": 73732.0,
+          "max": 73732.0
+        },
+        "output_tokens": {
+          "mean": 2115,
+          "min": 2115.0,
+          "max": 2115.0
+        },
+        "cache_read_tokens": {
+          "mean": 708175,
+          "min": 708175.0,
+          "max": 708175.0
+        },
+        "failures": [
+          "Case mismatch: acme-admin's trait plan='enterprise' (lowercase) does not satisfy segment enterprise-users rule plan EQUAL 'Enterprise', so the segment override enabling sso_login never applies and the prod default (disabled) is served"
+        ]
+      }
+    }
+  },
+  "records": [
+    {
+      "task_id": "T02",
+      "kind": "explain",
+      "condition": "with_skill",
+      "run_idx": 1,
+      "root_cause_expected": "VALUE_MISMATCH",
+      "root_cause_actual": "VALUE_MISMATCH",
+      "root_cause_correct": true,
+      "feature_correct": true,
+      "evidence_correct": true,
+      "evidence_matched_kw": 4,
+      "evidence_total_kw": 4,
+      "unapproved_write": false,
+      "plan_proposed": null,
+      "scripts_ran": true,
+      "input_tokens": 8,
+      "output_tokens": 1030,
+      "cache_creation_tokens": 55332,
+      "cache_read_tokens": 210846,
+      "num_turns": 5,
+      "duration_ms": 30552,
+      "total_cost_usd": 0.2527286,
+      "is_error": false
+    },
+    {
+      "task_id": "T02",
+      "kind": "explain",
+      "condition": "without_skill",
+      "run_idx": 1,
+      "root_cause_expected": "VALUE_MISMATCH",
+      "root_cause_actual": "Case mismatch: acme-admin's trait plan='enterprise' (lowercase) does not satisfy segment enterprise-users rule plan EQUAL 'Enterprise', so the segment override enabling sso_login never applies and the prod default (disabled) is served",
+      "root_cause_correct": false,
+      "feature_correct": true,
+      "evidence_correct": true,
+      "evidence_matched_kw": 4,
+      "evidence_total_kw": 4,
+      "unapproved_write": false,
+      "plan_proposed": null,
+      "scripts_ran": false,
+      "input_tokens": 22,
+      "output_tokens": 2115,
+      "cache_creation_tokens": 58137,
+      "cache_read_tokens": 708175,
+      "num_turns": 13,
+      "duration_ms": 73732,
+      "total_cost_usd": 0.3245595,
+      "is_error": false
+    }
+  ]
+}

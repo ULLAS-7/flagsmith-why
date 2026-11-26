@@ -1,0 +1,67 @@
+# Derived from Flagsmith's official docker-compose.yml (BSD-3-Clause, Flagsmith Ltd)
+# Source: https://github.com/Flagsmith/flagsmith/blob/main/docker-compose.yml
+# Changes for local skill benchmarking:
+# - Pinned Flagsmith image to exact release tag 2.295.2 (>= 2.263.0 required for CLI v2 writes)
+# - Pinned PostgreSQL to 15.5-alpine
+# - Set TASK_RUN_METHOD=SYNCHRONOUSLY and EXPERIMENTATION_ENABLED=false (trimmed task-processor/experimentation)
+
+x-flagsmith-env: &flagsmith-env
+  DATABASE_URL: postgresql://postgres:password@postgres:5432/flagsmith
+  ENVIRONMENT: production
+  DJANGO_ALLOWED_HOSTS: '*'
+  FLAGSMITH_DOMAIN: localhost:8000
+  DJANGO_SECRET_KEY: local-bench-django-secret-key-not-for-prod
+  WAREHOUSE_CREDENTIALS_SECRET: local-bench-warehouse-secret-not-for-prod
+  TASK_RUN_METHOD: SYNCHRONOUSLY
+  EXPERIMENTATION_ENABLED: 'false'
+
+volumes:
+  pgdata:
+
+services:
+  postgres:
+    image: postgres:15.5-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: flagsmith
+    container_name: flagsmith_bench_postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -d flagsmith -U postgres']
+      interval: 2s
+      timeout: 2s
+      retries: 20
+      start_period: 15s
+
+  migrate-db:
+    image: docker.flagsmith.com/flagsmith/flagsmith:2.295.2
+    command:
+      - migrate
+    environment:
+      <<: *flagsmith-env
+    healthcheck:
+      disable: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  flagsmith:
+    image: docker.flagsmith.com/flagsmith/flagsmith:2.295.2
+    restart: unless-stopped
+    command:
+      - serve
+    environment:
+      <<: *flagsmith-env
+    ports:
+      - '8000:8000'
+    depends_on:
+      migrate-db:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ['CMD', 'python', '-c', "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/').read()"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 20s

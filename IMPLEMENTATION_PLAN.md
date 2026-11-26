@@ -1,0 +1,11 @@
+# Implementation Plan (`flagsmith-why`)
+
+## Milestones
+- **M0 — Discovery:** Verify OS, Python, Docker, git, Flagsmith CLI v2.0.0 (`--version` and `--help`), Claude Code headless (`claude -p --output-format json`), `skills-ref`, official hackathon tracks, Antigravity skill loading, and name availability on GitHub / `skills.sh`.
+- **M1 — Flagsmith Stack & Vertical Seed:** Boot pinned local Flagsmith (`docker.flagsmith.com/flagsmith/flagsmith:2.295.2`), bootstrap admin + API key, run `flagsmith init`, seed 3 core scenarios (`VALUE_MISMATCH`, `TRAIT_MISSING`, `DISABLED_IN_ENV`), verify CLI outputs.
+- **M2 — Vertical Slice:** Author `flagsmith-why/SKILL.md`, `scripts/fs.py`, `scripts/why.py`, `scripts/trace.py` (hybrid CLI `evaluate` + environment-document trace + cross-check) handling the 3 scenarios, validate with `skills-ref validate`, and run 1 with-skill vs 1 baseline Claude Code trial.
+- **M3 — Full Explain, Compare & Unit Tests:** Implement all 13 root-cause codes, `--compare-identity` and `--compare-env`, 15-line card rendering, failure handling (exit 2/3), `references/{precedence.md, operators.md, fixes.md, cli.md}`, and fixture-backed unit tests.
+- **M4 — Code-Gated Fix Workflow:** Implement `scripts/plan_fix.py` and `scripts/apply_fix.py` (the 5 safe fix patterns, 8-char canonical SHA-256 code, `FLAGSMITH_WHY_WRITABLE_ENVS`, `--env-confirm` for `prod`, precondition check, verify PASS/FAIL, rollback command) plus unit & live integration tests including refusal paths.
+- **M5 — Benchmark:** Seed all 16 scenarios (12 explain/compare + 4 fix) in `bench/seed.py`, write `bench/tasks.jsonl` and `bench/answers.json` before skill tuning, run `bench/run_bench.py` (with-skill vs without-skill across randomized runs in fresh temp dirs), grade with `bench/grade.py`, and document real results in `docs/benchmark.md`.
+- **M6 — Portability, CI & Docs:** Test portability in Antigravity (`.agents/skills/flagsmith-why`) and check `npx skills add` install path; add `.github/workflows/ci.yml`; write `README.md`, `docs/taxonomy.md`, `WALKTHROUGH.md`, `DEMO_SCRIPT.md`.
+- **M7 — Final Audit:** Run full test suite, `skills-ref validate`, secret grep across repo & results, record `TEST_REPORT.md`, and verify the P0 checklist.

@@ -1,0 +1,380 @@
+{
+  "allow_client_traits": true,
+  "api_key": "<REDACTED_PROD_KEY>",
+  "feature_states": [
+    {
+      "django_id": 2,
+      "enabled": false,
+      "feature": {
+        "id": 1,
+        "name": "sso_login",
+        "type": "STANDARD"
+      },
+      "feature_segment": null,
+      "feature_state_value": "disabled",
+      "featurestate_uuid": "da6a45a2-105b-403b-b67f-21facd367444",
+      "multivariate_feature_state_values": []
+    },
+    {
+      "django_id": 5,
+      "enabled": false,
+      "feature": {
+        "id": 2,
+        "name": "beta_dashboard",
+        "type": "STANDARD"
+      },
+      "feature_segment": null,
+      "feature_state_value": "v1",
+      "featurestate_uuid": "ba807fe9-fc80-470b-a700-829c1270f5f6",
+      "multivariate_feature_state_values": []
+    },
+    {
+      "django_id": 8,
+      "enabled": false,
+      "feature": {
+        "id": 3,
+        "name": "dark_mode",
+        "type": "STANDARD"
+      },
+      "feature_segment": null,
+      "feature_state_value": "off",
+      "featurestate_uuid": "50bc5d46-ec88-4cc0-9dbe-31de25429dd0",
+      "multivariate_feature_state_values": []
+    },
+    {
+      "django_id": 10,
+      "enabled": false,
+      "feature": {
+        "id": 4,
+        "name": "bulk_export",
+        "type": "STANDARD"
+      },
+      "feature_segment": null,
+      "feature_state_value": "disabled",
+      "featurestate_uuid": "0e5b150f-64d3-4827-b9dc-5479804d5f91",
+      "multivariate_feature_state_values": []
+    },
+    {
+      "django_id": 13,
+      "enabled": false,
+      "feature": {
+        "id": 5,
+        "name": "checkout_v2",
+        "type": "STANDARD"
+      },
+      "feature_segment": null,
+      "feature_state_value": "v1",
+      "featurestate_uuid": "8278299c-0554-47fc-b119-e14c35ec9ddd",
+      "multivariate_feature_state_values": []
+    },
+    {
+      "django_id": 17,
+      "enabled": false,
+      "feature": {
+        "id": 6,
+        "name": "vip_support",
+        "type": "STANDARD"
+      },
+      "feature_segment": null,
+      "feature_state_value": "standard",
+      "featurestate_uuid": "8d2da30a-ed45-48e5-b634-bf958480da03",
+      "multivariate_feature_state_values": []
+    },
+    {
+      "django_id": 20,
+      "enabled": false,
+      "feature": {
+        "id": 7,
+        "name": "ai_assistant",
+        "type": "STANDARD"
+      },
+      "feature_segment": null,
+      "feature_state_value": "off",
+      "featurestate_uuid": "40df58b7-dae1-448c-ac39-97ae8db9d1dd",
+      "multivariate_feature_state_values": []
+    },
+    {
+      "django_id": 23,
+      "enabled": false,
+      "feature": {
+        "id": 8,
+        "name": "early_promo",
+        "type": "STANDARD"
+      },
+      "feature_segment": null,
+      "feature_state_value": "none",
+      "featurestate_uuid": "e38e9994-f7cd-46fc-be68-1c7051d70aae",
+      "multivariate_feature_state_values": []
+    },
+    {
+      "django_id": 26,
+      "enabled": true,
+      "feature": {
+        "id": 9,
+        "name": "cta_button",
+        "type": "MULTIVARIATE"
+      },
+      "feature_segment": null,
+      "feature_state_value": "control",
+      "featurestate_uuid": "8e09a98f-2d17-48a1-a38b-cc926bfefd2a",
+      "multivariate_feature_state_values": [
+        {
+          "id": 2,
+          "multivariate_feature_option": {
+            "id": 1,
+            "key": "green",
+            "value": "green"
+          },
+          "mv_fs_value_uuid": "ed53531b-0c55-49f5-8369-105ff5f94dd8",
+          "percentage_allocation": 50
+        },
+        {
+          "id": 4,
+          "multivariate_feature_option": {
+            "id": 2,
+            "key": "blue",
+            "value": "blue"
+          },
+          "mv_fs_value_uuid": "0694d27e-3b5d-44e8-be80-c7eda64f733e",
+          "percentage_allocation": 50
+        }
+      ]
+    },
+    {
+      "django_id": 28,
+      "enabled": false,
+      "feature": {
+        "id": 10,
+        "name": "eu_consent",
+        "type": "STANDARD"
+      },
+      "feature_segment": null,
+      "feature_state_value": "off",
+      "featurestate_uuid": "b966b498-44e1-475e-8d20-c9c076e51903",
+      "multivariate_feature_state_values": []
+    },
+    {
+      "django_id": 31,
+      "enabled": false,
+      "feature": {
+        "id": 11,
+        "name": "billing_portal",
+        "type": "STANDARD"
+      },
+      "feature_segment": null,
+      "feature_state_value": "off",
+      "featurestate_uuid": "b53d653e-9b69-47c1-8ed4-078a43680ce5",
+      "multivariate_feature_state_values": []
+    }
+  ],
+  "hide_disabled_flags": null,
+  "hide_sensitive_data": false,
+  "id": 2,
+  "identity_overrides": [
+    {
+      "composite_key": "2nLT8if2SzfnbhbnTX85xw_vip-alice",
+      "created_date": "2026-11-25T21:51:07.105398+00:00",
+      "dashboard_alias": null,
+      "django_id": 5,
+      "environment_api_key": "2nLT8if2SzfnbhbnTX85xw",
+      "identifier": "vip-alice",
+      "identity_features": [
+        {
+          "django_id": 18,
+          "enabled": true,
+          "feature": {
+            "id": 6,
+            "name": "vip_support",
+            "type": "STANDARD"
+          },
+          "feature_segment": null,
+          "feature_state_value": "priority",
+          "featurestate_uuid": "e6e4a74b-fd60-4963-8c70-8c577976827a",
+          "multivariate_feature_state_values": []
+        }
+      ],
+      "identity_traits": [],
+      "identity_uuid": "0305c348-98a8-4aee-b20e-69b2ea33b1bb"
+    }
+  ],
+  "name": "prod",
+  "project": {
+    "enable_realtime_updates": false,
+    "hide_disabled_flags": false,
+    "id": 1,
+    "name": "skill-bench",
+    "organisation": {
+      "feature_analytics": false,
+      "id": 1,
+      "name": "Skill Bench Org",
+      "persist_trait_data": true,
+      "stop_serving_flags": false
+    },
+    "segments": [
+      {
+        "feature_states": [
+          {
+            "django_id": 3,
+            "enabled": true,
+            "feature": {
+              "id": 1,
+              "name": "sso_login",
+              "type": "STANDARD"
+            },
+            "feature_segment": {
+              "priority": 0
+            },
+            "feature_state_value": "enabled",
+            "featurestate_uuid": "7db99753-bb3b-4454-96a2-e3c7764645f8",
+            "multivariate_feature_state_values": []
+          }
+        ],
+        "id": 1,
+        "name": "enterprise-users",
+        "rules": [
+          {
+            "conditions": [
+              {
+                "operator": "EQUAL",
+                "property_": "plan",
+                "value": "Enterprise"
+              }
+            ],
+            "rules": [],
+            "type": "ALL"
+          }
+        ]
+      },
+      {
+        "feature_states": [],
+        "id": 2,
+        "name": "beta-testers",
+        "rules": [
+          {
+            "conditions": [
+              {
+                "operator": "EQUAL",
+                "property_": "role",
+                "value": "beta"
+              }
+            ],
+            "rules": [],
+            "type": "ALL"
+          }
+        ]
+      },
+      {
+        "feature_states": [],
+        "id": 3,
+        "name": "high-volume",
+        "rules": [
+          {
+            "conditions": [
+              {
+                "operator": "GREATER_THAN",
+                "property_": "seats",
+                "value": "20"
+              }
+            ],
+            "rules": [],
+            "type": "ALL"
+          }
+        ]
+      },
+      {
+        "feature_states": [],
+        "id": 4,
+        "name": "legacy-freeze",
+        "rules": [
+          {
+            "conditions": [
+              {
+                "operator": "EQUAL",
+                "property_": "region",
+                "value": "us"
+              }
+            ],
+            "rules": [],
+            "type": "ALL"
+          }
+        ]
+      },
+      {
+        "feature_states": [],
+        "id": 5,
+        "name": "beta-optin",
+        "rules": [
+          {
+            "conditions": [
+              {
+                "operator": "EQUAL",
+                "property_": "beta",
+                "value": "true"
+              }
+            ],
+            "rules": [],
+            "type": "ALL"
+          }
+        ]
+      },
+      {
+        "feature_states": [],
+        "id": 6,
+        "name": "rollout-10",
+        "rules": [
+          {
+            "conditions": [
+              {
+                "operator": "PERCENTAGE_SPLIT",
+                "property_": null,
+                "value": "10"
+              }
+            ],
+            "rules": [],
+            "type": "ALL"
+          }
+        ]
+      },
+      {
+        "feature_states": [],
+        "id": 7,
+        "name": "eligible-pro",
+        "rules": [
+          {
+            "conditions": [
+              {
+                "operator": "EQUAL",
+                "property_": "blocked",
+                "value": "true"
+              }
+            ],
+            "rules": [],
+            "type": "NONE"
+          }
+        ]
+      },
+      {
+        "feature_states": [],
+        "id": 8,
+        "name": "eu-region",
+        "rules": [
+          {
+            "conditions": [
+              {
+                "operator": "EQUAL",
+                "property_": "country_code",
+                "value": "DE"
+              }
+            ],
+            "rules": [],
+            "type": "ALL"
+          }
+        ]
+      }
+    ],
+    "server_key_only_feature_ids": []
+  },
+  "updated_at": "2026-11-26T00:40:59.470418+00:00",
+  "use_identity_composite_key_for_hashing": true,
+  "use_identity_overrides_in_local_eval": true
+}
