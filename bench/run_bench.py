@@ -193,24 +193,19 @@ def _run_one_trial(
         cmd = [
             claude_bin,
             "-p",
-            prompt_text,
             "--model",
             model,
             "--output-format",
             "stream-json",
             "--verbose",
             "--allowedTools",
-            "Skill",
-            "Bash(flagsmith:*)",
-            "Bash(python:*)",
-            "Bash(python3:*)",
-            "Read",
+            "Bash(flagsmith *),Bash(python *),Bash(python3 *),Skill,Read",
         ]
         proc = subprocess.Popen(
             cmd,
             cwd=str(tdir),
             env=env,
-            stdin=subprocess.DEVNULL,
+            stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -218,7 +213,7 @@ def _run_one_trial(
             errors="replace",
         )
         try:
-            stdout, stderr = proc.communicate(timeout=timeout)
+            stdout, stderr = proc.communicate(input=prompt_text, timeout=timeout)
             rc = proc.returncode
             claude_raw, tool_calls, bytes_returned, scripts_ran = parse_stream_json(stdout, stderr)
         except subprocess.TimeoutExpired:

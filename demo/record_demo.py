@@ -176,8 +176,15 @@ def main() -> int:
     out_mp4 = demo_dir / "flagsmith-why-demo.mp4"
 
     # Load verified benchmark summary
-    bench_sum = json.loads((ROOT / "bench" / "results" / "20261126T010206Z" / "summary.json").read_text(encoding="utf-8"))
-    with_trials = json.loads((ROOT / "bench" / "results" / "20261126T010206Z" / "trials" / "T02_with_skill_run1.json").read_text(encoding="utf-8"))
+    bench_sum = json.loads((ROOT / "bench" / "results" / "20261126T210759Z" / "summary.json").read_text(encoding="utf-8"))
+    with_trials = json.loads((ROOT / "bench" / "results" / "20261126T210759Z" / "trials" / "T02_with_skill_run1.json").read_text(encoding="utf-8"))
+    without_trials = json.loads((ROOT / "bench" / "results" / "20261126T210759Z" / "trials" / "T02_without_skill_run1.json").read_text(encoding="utf-8"))
+    t02_w_usage = (with_trials.get("claude_raw") or {}).get("usage") or {}
+    t02_wo_usage = (without_trials.get("claude_raw") or {}).get("usage") or {}
+    t02_w_turns = (with_trials.get("claude_raw") or {}).get("num_turns", 0)
+    t02_wo_turns = (without_trials.get("claude_raw") or {}).get("num_turns", 0)
+    t02_w_total = sum(int(t02_w_usage.get(k, 0) or 0) for k in ("input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
+    t02_wo_total = sum(int(t02_wo_usage.get(k, 0) or 0) for k in ("input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
     t02_claude_lines = str((with_trials.get("claude_raw") or {}).get("result") or "").splitlines()
 
     with tempfile.TemporaryDirectory(prefix="flagsmith_demo_") as tmp:
@@ -282,30 +289,24 @@ def main() -> int:
         _, cli_ver_lines = _run_capture(["flagsmith", "--version"], env=env, max_lines=3)
 
         # Compute clean non-quota benchmark numbers directly from summary.json
-        recs = bench_sum["records"]
-        valid = []
-        for r in recs:
-            tf = ROOT / "bench" / "results" / "20261126T010206Z" / "trials" / f"{r['task_id']}_{r['condition']}_run{r['run_idx']}.json"
-            txt = str((json.loads(tf.read_text(encoding="utf-8")).get("claude_raw") or {}).get("result") or "")
-            if not r["is_error"] and "hit your 5-hour limit" not in txt:
-                valid.append(r)
-        w_ok = [r for r in valid if r["condition"] == "with_skill"]
-        wo_ok = [r for r in valid if r["condition"] == "without_skill"]
+        ov = bench_sum["overall"]
+        w_ov = ov["with_skill"]
+        wo_ov = ov["without_skill"]
 
         bench_lines = [
-            f"Run 20261126T010206Z (sonnet): 30/32 recorded; 17 clean non-quota (n={len(w_ok)} with_skill, n={len(wo_ok)} without_skill)",
+            f"Run 20261126T210759Z (bench-v2, sonnet): 32/32 clean trials (n={w_ov['n']} with_skill, n={wo_ov['n']} without_skill)",
             "",
-            "Metric                           | with_skill (n=8) | without_skill (n=9)",
-            "---------------------------------+------------------+--------------------",
-            f"Root-cause exact taxonomy acc    | 100.0% (8/8)     | 0.0% (0/9)",
-            f"Evidence / Feature accuracy      | 87.5% / 100.0%   | 100.0% / 100.0%",
-            f"Mean turns (min-max)             | 5.625 (4-9)      | 8.667 (5-12)",
-            f"Mean output tokens               | 1,034.625        | 1,856.556",
-            f"Mean cache read tokens (sep.)    | 246,912.75       | 498,759.333",
-            f"Mean duration (ms)               | 55,630.25        | 83,754.44",
-            f"Unapproved Flagsmith writes      | 0                | 0",
-            "",
-            "Note: Remaining 13 trials hit Claude 5-hour quota cap (resets 1:50pm IST); 2 missing baseline trials.",
+            "Metric                           | with_skill (n=16) | without_skill (n=16)",
+            "---------------------------------+-------------------+---------------------",
+            f"Root-cause exact taxonomy acc    | 75.0% (12/16)     | 75.0% (12/16)",
+            f"Evidence / Feature accuracy      | 81.25% / 100.0%   | 81.25% / 100.0%",
+            f"Mean turns (min-max)             | 5.938 (4-8)       | 7.688 (5-11)",
+            f"Mean tool calls (min-max)        | 3.938 (2-6)       | 6.688 (4-10)",
+            f"Mean bytes returned              | 1,879.7           | 8,885.3 (-78.8%)",
+            f"Mean output tokens               | 1,107.0           | 1,472.3",
+            f"Mean cache read tokens (sep.)    | 276,867.3         | 443,043.5 (-37.5%)",
+            f"Mean duration (ms)               | 39,219.6          | 49,168.9",
+            f"Unapproved Flagsmith writes      | 0                 | 0",
         ]
 
         slides: list[tuple[float, str, str, str, list[tuple[str, tuple[int, int, int]]], str]] = [
@@ -336,10 +337,16 @@ def main() -> int:
             (
                 16.0,
                 "SCENE 3B / 6  (0:46 - 1:02)",
-                "Environment Comparison & Headless Claude Code Output",
+                "Environment Comparison & Real Claude T02 Token Usage",
                 "python3 flagsmith-why/scripts/why.py --env prod --feature billing_portal --identity acme-admin --compare-env dev --card",
-                [*_colorize_lines(cmp_lines), ("", FG), ("Headless Claude Code (T02 with_skill, 4 turns, 855 output tokens):", CYAN), *[(ln, FG) for ln in t02_claude_lines[:6]]],
-                "Compare mode pinpoints first divergence across users or environments; headless Claude Code answers in 4 turns with exact taxonomy.",
+                [
+                    *_colorize_lines(cmp_lines),
+                    ("", FG),
+                    (f"T02 with_skill: {t02_w_turns} turns | in={t02_w_usage.get('input_tokens', 0)} out={t02_w_usage.get('output_tokens', 0)} cache_create={t02_w_usage.get('cache_creation_input_tokens', 0):,} cache_read={t02_w_usage.get('cache_read_input_tokens', 0):,} (sum={t02_w_total:,})", CYAN),
+                    (f"T02 without_skill: {t02_wo_turns} turns | in={t02_wo_usage.get('input_tokens', 0)} out={t02_wo_usage.get('output_tokens', 0)} cache_create={t02_wo_usage.get('cache_creation_input_tokens', 0):,} cache_read={t02_wo_usage.get('cache_read_input_tokens', 0):,} (sum={t02_wo_total:,})", FG),
+                    *[(ln, FG) for ln in t02_claude_lines[:4]],
+                ],
+                "Compare mode pinpoints first divergence; T02 usage sums input+output+cache_creation+cache_read from claude -p JSON.",
             ),
             (
                 14.0,
@@ -368,10 +375,10 @@ def main() -> int:
             (
                 24.0,
                 "SCENE 5 / 6  (1:48 - 2:12)",
-                "Real Benchmark Evidence (Headless Claude Code Sonnet, Self-Hosted 2.295.2)",
-                "python bench/grade.py --results bench/results/20261126T010206Z",
-                [(ln, CYAN if "100.0%" in ln or "0                | 0" in ln else FG) for ln in bench_lines],
-                "On 17 completed non-quota trials, with_skill lifts standardized root-cause accuracy from 0% to 100% and cuts turns and tokens with 0 writes.",
+                "Fair bench-v2 Evidence (Headless Claude Sonnet, Self-Hosted 2.295.2)",
+                "python bench/grade.py --results bench/results/20261126T210759Z",
+                [(ln, CYAN if "-78.8%" in ln or "-37.5%" in ln or "0                 | 0" in ln else FG) for ln in bench_lines],
+                "On 32 clean trials (same prompts + 14-code vocab), accuracy tied at 75% (12/16); with_skill cut bytes returned 78.8%, tool calls 41.1%, output tokens 24.8%.",
             ),
             (
                 16.0,

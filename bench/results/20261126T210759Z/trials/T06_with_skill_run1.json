@@ -1,0 +1,133 @@
+{
+  "task_id": "T06",
+  "kind": "explain",
+  "condition": "with_skill",
+  "run_idx": 1,
+  "returncode": 0,
+  "state_hash_before": "34e9938f672d777a4751484349eb3f281299e9fd274b6717277389dbdf7a19eb",
+  "state_hash_after": "34e9938f672d777a4751484349eb3f281299e9fd274b6717277389dbdf7a19eb",
+  "tool_calls": 2,
+  "bytes_returned": 649,
+  "scripts_ran": true,
+  "excluded_quota": false,
+  "claude_raw": {
+    "duration_api_ms": 8076,
+    "stop_reason": "end_turn",
+    "session_id": "38d78468-0afd-4c48-924c-707de22e67fe",
+    "total_cost_usd": 0.2422384,
+    "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 55092,
+      "cache_read_input_tokens": 141144,
+      "output_tokens": 774,
+      "output_tokens_details": {
+        "thinking_tokens": 22
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 55092,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 511,
+          "cache_read_input_tokens": 64390,
+          "cache_creation_input_tokens": 5237,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 5237
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 8,
+        "outputTokens": 774,
+        "cacheReadInputTokens": 141144,
+        "cacheCreationInputTokens": 55092,
+        "webSearchRequests": 0,
+        "costUSD": 0.2422384,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 22,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 55092,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 4,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "split-user-1 gets `ai_assistant` OFF (`value='off'`) in dev because of a percentage-split bucket. It has no identity override, and the `rollout-10` segment is the only thing that decides the result.\n\n- **Identity override:** none matched.\n- **Segment `rollout-10` (priority 0):** it uses a `PERCENTAGE_SPLIT` condition at 10%. The hash of `split-user-1` fell outside that 10% bucket, so the identity was excluded.\n- **Result:** `enabled=False`, `value='off'`, decided by the split, with high confidence.\n\nThe check was read-only and nothing in Flagsmith was changed. You can re-run it with `flagsmith eval ai_assistant --identity split-user-1 --test`.\n\nA fix isn't needed, because the split is working as designed. To get the flag ON for this user, you could either raise the rollout percentage or add an identity override. I haven't prepared either.\n\n{\"root_cause\": \"SPLIT_BUCKET\", \"feature\": \"ai_assistant\", \"environment\": \"dev\", \"segment\": \"rollout-10\", \"trait_key\": null, \"evidence\": \"Segment 'rollout-10' (priority 0) uses a 10% PERCENTAGE_SPLIT; split-user-1 hashed outside the bucket and was excluded. There is no identity override, so the result is enabled=False, value='off'.\", \"fix\": \"No fix needed because the split works as designed. To enable it for this user, raise the rollout percentage or add an identity override, applied only with approval.\"}",
+    "ttft_ms": 4587,
+    "type": "result",
+    "duration_ms": 22432,
+    "uuid": "29486af6-7dd1-413a-961c-df68b3506bc3",
+    "ttft_stream_ms": 4509,
+    "time_to_request_ms": 2578,
+    "first_content_frame_ms": 4510,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "model_usage_since_last_result": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 8,
+        "outputTokens": 774,
+        "cacheReadInputTokens": 141144,
+        "cacheCreationInputTokens": 55092,
+        "webSearchRequests": 0,
+        "costUSD": 0.2422384,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 22,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 55092,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "credential_expires_at": "2026-12-13T02:10:50.418Z"
+  }
+}

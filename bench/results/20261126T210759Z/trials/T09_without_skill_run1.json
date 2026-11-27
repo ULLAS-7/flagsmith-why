@@ -1,0 +1,141 @@
+{
+  "task_id": "T09",
+  "kind": "explain",
+  "condition": "without_skill",
+  "run_idx": 1,
+  "returncode": 0,
+  "state_hash_before": "34e9938f672d777a4751484349eb3f281299e9fd274b6717277389dbdf7a19eb",
+  "state_hash_after": "34e9938f672d777a4751484349eb3f281299e9fd274b6717277389dbdf7a19eb",
+  "tool_calls": 4,
+  "bytes_returned": 4727,
+  "scripts_ran": false,
+  "excluded_quota": false,
+  "claude_raw": {
+    "duration_api_ms": 15837,
+    "stop_reason": "end_turn",
+    "session_id": "9f37d613-7316-4347-8d28-5b2aae3109d1",
+    "total_cost_usd": 0.2572818,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 54927,
+      "cache_read_input_tokens": 280638,
+      "output_tokens": 949,
+      "output_tokens_details": {
+        "thinking_tokens": 98
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 54927,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 498,
+          "cache_read_input_tokens": 69046,
+          "cache_creation_input_tokens": 416,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 416
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 10,
+        "outputTokens": 949,
+        "cacheReadInputTokens": 280638,
+        "cacheCreationInputTokens": 54927,
+        "webSearchRequests": 0,
+        "costUSD": 0.2572818,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 98,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 54927,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01KDGcirbQjinHb1phwHSUzX",
+        "tool_input": {
+          "command": "flagsmith --help 2>&1 | head -30; env | grep -i flagsmith | sed 's/=.*/=<set>/'"
+        }
+      }
+    ],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 5,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "`acme-admin` doesn't see `sso_logn` because no feature with that name exists in the project. It's a typo. The real flag is `sso_login` (\"Enterprise SSO login\").\n\n- `flagsmith flag get sso_logn` against prod returns `feature \"sso_logn\" not found`.\n- The project's feature list has no `sso_logn`. It has `sso_login`.\n- `sso_login` is also off in prod (default value `disabled`) and has 1 segment override. If the typo is fixed, `acme-admin` may still not get SSO. I didn't evaluate that segment against `acme-admin`, so check it next.\n\n**Fix:** Change the code or SDK call to use `sso_login`. Then, if `acme-admin` still doesn't see it, inspect the segment override on `sso_login` in prod. I changed nothing in Flagsmith.\n\n{\"root_cause\":\"FLAG_NOT_FOUND\",\"feature\":\"sso_logn\",\"environment\":\"prod\",\"segment\":null,\"trait_key\":null,\"evidence\":\"`flagsmith flag get sso_logn` in prod returns 'feature not found'; the project has no such feature. The closest match is `sso_login`, so the name is a typo. `sso_login` is off in prod with default value 'disabled' and 1 segment override, which I did not evaluate against acme-admin.\",\"fix\":\"Correct the flag key to `sso_login` in the caller. If acme-admin still doesn't see it, inspect the segment override on `sso_login` in prod.\"}",
+    "ttft_ms": 4646,
+    "type": "result",
+    "duration_ms": 38754,
+    "uuid": "68d11936-1f3d-4796-bb73-872573905931",
+    "ttft_stream_ms": 4203,
+    "time_to_request_ms": 2331,
+    "first_content_frame_ms": 4203,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "model_usage_since_last_result": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 10,
+        "outputTokens": 949,
+        "cacheReadInputTokens": 280638,
+        "cacheCreationInputTokens": 54927,
+        "webSearchRequests": 0,
+        "costUSD": 0.2572818,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 98,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 54927,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "credential_expires_at": "2026-12-13T02:10:50.418Z"
+  }
+}

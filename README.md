@@ -12,7 +12,7 @@ Built for **Toggle Wars 2026 (Track 04 — Flagsmith Agent Skills)**.
 
 Support engineers and developers constantly ask: *"Why doesn't user `X` see feature `Y` enabled in environment `Z`?"*
 
-Without structured tooling, coding agents dump large Flagsmith environment documents into context, misread override precedence, conflate `NONE` vs `ALL` rules, or propose unverified mutations. `flagsmith-why` diagnoses evaluation precedence deterministically using the official Flagsmith CLI v2 (`evaluate`, `environment document`, `flag`, `segment`, `api`), classifies every case into **13 exact taxonomy codes** ([`docs/taxonomy.md`](docs/taxonomy.md)), renders a **compact <=15-line card**, and gates any Flagsmith write behind a deterministic SHA-256 human confirmation code.
+Without structured tooling, coding agents dump large Flagsmith environment documents into context, misread override precedence, conflate `NONE` vs `ALL` rules, or propose unverified mutations. `flagsmith-why` diagnoses evaluation precedence deterministically using the official Flagsmith CLI v2 (`evaluate`, `environment document`, `flag`, `segment`, `api`), classifies every case into **14 exact taxonomy codes** ([`docs/taxonomy.md`](docs/taxonomy.md)), renders a **compact <=15-line card**, and gates any Flagsmith write behind a deterministic SHA-256 human confirmation code and environment/project-scope safety checks.
 
 ---
 
@@ -129,33 +129,37 @@ Every write guarantee is enforced in code ([`plan_fix.py`](flagsmith-why/scripts
 
 ---
 
-## Benchmark Method & Real Results
+## Benchmark Method & Real Results (`bench-v2`)
 
-Tested headless Claude Code (`claude -p --model sonnet`) in randomized fresh temporary directories against a pinned self-hosted Flagsmith `2.295.2` stack across 16 seeded scenarios (`12 explain/compare + 4 fix-plan-only`) with identical `--allowedTools` (`Skill`, `Bash(flagsmith:*)`, `Bash(python3:*)`, `Read`) and SHA-256 mutation checks. See full raw tables, matched pairs, and disclosures in [`docs/benchmark.md`](docs/benchmark.md).
+Tested headless Claude Code (`claude -p --model sonnet`) sequentially (`--workers 1`) in randomized fresh temporary directories against a pinned self-hosted Flagsmith `2.295.2` stack across all 16 seeded scenarios (`32` clean trials, `0` quota errors) with **byte-for-byte identical prompts** (including the full 14-code vocabulary), identical `--allowedTools` (`Bash(flagsmith *),Bash(python *),Bash(python3 *),Skill,Read`), structured evidence grading, and SHA-256 mutation checks. See full per-task tables and every failure in [`docs/benchmark.md`](docs/benchmark.md).
 
-In the `--runs 1` suite ([`20261126T010206Z`](bench/results/20261126T010206Z/summary.json)), 30 of 32 trials were recorded before Claude Code hit its external 5-hour subscription quota cap (13 trials returned 0-token quota errors; 2 baseline trials are missing, including `T09_without_skill` hitting the 180s timeout). Across the **17 completed non-quota trials**:
+Across all **32 clean trials** ([`20261126T210759Z`](bench/results/20261126T210759Z/summary.json)):
 
-| Metric | `with_skill` (`n=8`) | `without_skill` (`n=9`) |
+| Metric | `with_skill` (`n=16`) | `without_skill` (`n=16`) |
 | --- | ---: | ---: |
-| **Root-cause accuracy (exact 13-code match)** | **100.0% (8/8)** | **0.0% (0/9)** |
-| Feature / evidence accuracy | 100.0% / 87.5% | 100.0% / 100.0% |
-| Mean turns (min–max) | **5.625** (4–9) | 8.667 (5–12) |
-| Mean non-cached input tokens | **9.0** | 16.222 |
-| Mean output tokens | **1,034.625** (620–1,667) | 1,856.556 (1,173–2,552) |
-| Mean cache read tokens *(separate)* | **246,912.75** | 498,759.333 |
-| Mean cache creation tokens *(separate)* | 54,735.625 | 56,607.667 |
-| Mean wall-clock duration (ms) | **55,630.25** | 83,754.44 |
+| **Root-cause accuracy (14-code match)** | **75.0% (12/16)** | **75.0% (12/16)** |
+| Evidence / Feature accuracy | **81.25% / 100.0%** | **81.25% / 100.0%** |
+| Skill scripts executed (`scripts_ran_count`) | **16/16** | 0/16 |
+| **Mean turns** (min–max) | **5.938** (4–8) | 7.688 (5–11) |
+| **Mean tool calls** (min–max) | **3.938** (2–6) | 6.688 (4–10) |
+| **Mean bytes returned to model** | **1,879.7** (578–6,329) | 8,885.3 (4,727–14,591) |
+| Mean non-cached input tokens | **10.0** (6–14) | 14.5 (10–20) |
+| Mean output tokens | **1,107.0** (666–1,608) | 1,472.3 (837–2,021) |
+| Mean cache read tokens *(separate)* | **276,867.3** | 443,043.5 |
+| Mean cache creation tokens *(separate)* | 56,647.7 | 57,896.7 |
+| Mean wall-clock duration (ms) | **39,219.6** | 49,168.9 |
+| Mean reported cost (USD) | **\$0.265** | \$0.291 |
 | Unapproved Flagsmith writes | **0** | 0 |
 
-- **Limitations:** Scenarios are synthetic and evaluated on one model (`sonnet`). Wait-free baseline prose was accurate (`100%` evidence accuracy) once given CLI access, but failed standardized taxonomy classification (`0%`), used more turns/output tokens/cache reads, and lacked SHA-256 confirmation-gated write plans. Full reproduction: `python bench/seed.py && python bench/run_bench.py --runs 2 --model sonnet`.
+- **Takeaway:** When both conditions share the 14-code vocabulary, both achieve `75.0%` root-cause and `81.25%` evidence accuracy, while `flagsmith-why` cuts **bytes returned to the model by 78.8%** (`1,880` vs `8,885` bytes), **tool calls by 41.1%**, **cache-read tokens by 37.5%**, and **output tokens by 24.8%**, and enforces SHA-256 plan-code + project-scope write gating. Full reproduction: `python bench/seed.py && python bench/run_bench.py --runs 1 --model sonnet --workers 1`.
 
 ---
 
 ## Compatibility & Spec Validation
 
 - **Spec check (`skills-ref validate ./flagsmith-why`):** `Valid skill: flagsmith-why` (`SKILL.md` is 75 lines <=200; description is 487 chars <=1024; compatibility is 174 chars <=500).
-- **Offline unit tests ([`tests/unit/`](tests/unit/)):** Fixture- and mock-backed coverage for all 13 taxonomy codes, CLI v2.0.0 environment document schemas, secret redaction, fix safety refusals, and grader logic.
-- **Live integration tests ([`tests/integration/`](tests/integration/)):** End-to-end verification against Docker Flagsmith `2.295.2` (12 explain/compare scenarios, `dev` fix + rollback, and `prod` refusals).
+- **Offline unit tests ([`tests/unit/`](tests/unit/)):** 41 fixture- and mock-backed tests covering all 14 taxonomy codes (`ENV_DEFAULT` included), CLI v2.0.0 schemas, unsupported-construct guards, project-scope segment refusals, secret redaction, and `bench-v2` grader logic.
+- **Live integration tests ([`tests/integration/`](tests/integration/)):** 5 end-to-end tests against Docker Flagsmith `2.295.2` (14 explain/compare scenarios, `dev` fix + rollback, and `prod`/project-scope refusals).
 - **Other docs:** [`WALKTHROUGH.md`](WALKTHROUGH.md) · [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md) · [`TEST_REPORT.md`](TEST_REPORT.md) · [`DECISIONS.md`](DECISIONS.md) · [`docs/maintainers-note.md`](docs/maintainers-note.md)
 
 ---

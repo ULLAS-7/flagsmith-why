@@ -24,11 +24,25 @@ Total target runtime: **2:50–3:00** (180s max). Real terminal runs only.
   4. `FLAGSMITH_WHY_WRITABLE_ENVS=dev apply_fix.py --plan plan.json --confirm <code>` -> applies through Flagsmith CLI, verifies `PASS`, prints rollback command (`flagsmith flag disable dark_mode ...`), then runs rollback to restore state.
 - **Voiceover:** *"Writes are off by default. `apply_fix.py` refuses unless the human replies with the plan's 8-character SHA-256 code, the environment is allowlisted, preconditions match, and production-like environments require typing the exact environment name. Every apply verifies and outputs a rollback."*
 
-## Scene 5 — With/Without Benchmark Evidence (2:05–2:40, 35s)
-- **Visual:** Show `bench/results/<timestamp>/summary.json` / `docs/benchmark.md` table (real numbers from `bench/run_bench.py` + `bench/grade.py` comparing accuracy, turns, duration, output tokens, cache reads, and unapproved writes).
-- **Voiceover:** *"Across 16 seeded Flagsmith scenarios in headless Claude Code, `flagsmith-why` improves standardized root-cause accuracy, cuts turns and wall-clock time, and keeps unapproved writes at zero."*
+## Scene 5 — Fair `bench-v2` Benchmark Evidence (2:05–2:40, 35s)
+- **Visual:** Show `bench/results/20261126T210759Z/summary.json` / `docs/benchmark.md` table (32 clean trials, `n=16` per condition, identical prompts + 14-code vocabulary).
+- **Voiceover:** *"With identical prompts and vocabulary across 32 clean trials, accuracy tied at 75% (12/16 vs 12/16), while `flagsmith-why` cut bytes returned to the model by 78.8%, tool calls by 41.1%, and output tokens by 24.8%, with zero unapproved writes."*
 
 ## Scene 6 — Portability & Install (2:40–3:00, 20s)
 - **Command:** `npx skills add https://github.com/ULLAS-7/flagsmith-why --skill flagsmith-why` (or copy `.claude/skills/flagsmith-why` / `.agents/skills/flagsmith-why`).
 - **Visual:** Show `npx skills add` detecting agents + Flagsmith CLI v2 underneath.
 - **Voiceover:** *"Standard-library Python plus the official Flagsmith CLI v2—one install works across Claude Code, Antigravity, Cursor, and any skills-capable agent."*
+
+---
+
+## Compact Voiceover Script (98 words, <=120 words)
+
+> Every Flagsmith team asks why a user sees the wrong flag state. Without structure, agents dump whole environment documents into context.
+>
+> `flagsmith-why` pairs `flagsmith evaluate` with a deterministic precedence trace and 14 root-cause codes in a compact 15-line card, plus a CI guard command.
+>
+> Writes are locked by default: `apply_fix.py` requires an 8-character SHA-256 code, an allowlisted environment, and project-wide blast-radius confirmation for shared segments.
+>
+> Across 32 fair trials with identical prompts, accuracy tied at 75% (12/16 vs 12/16), while `flagsmith-why` cut bytes returned by 78.8%, tool calls by 41.1%, and output tokens by 24.8%.
+>
+> Install with `npx skills add ULLAS-7/flagsmith-why`.

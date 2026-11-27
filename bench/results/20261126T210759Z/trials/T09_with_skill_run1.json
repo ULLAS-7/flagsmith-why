@@ -1,0 +1,133 @@
+{
+  "task_id": "T09",
+  "kind": "explain",
+  "condition": "with_skill",
+  "run_idx": 1,
+  "returncode": 0,
+  "state_hash_before": "34e9938f672d777a4751484349eb3f281299e9fd274b6717277389dbdf7a19eb",
+  "state_hash_after": "34e9938f672d777a4751484349eb3f281299e9fd274b6717277389dbdf7a19eb",
+  "tool_calls": 2,
+  "bytes_returned": 766,
+  "scripts_ran": true,
+  "excluded_quota": false,
+  "claude_raw": {
+    "duration_api_ms": 7650,
+    "stop_reason": "end_turn",
+    "session_id": "8d4807e5-5f52-4369-afb8-85427aa5ad52",
+    "total_cost_usd": 0.24344529999999998,
+    "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 55600,
+      "cache_read_input_tokens": 143733,
+      "output_tokens": 666,
+      "output_tokens_details": {
+        "thinking_tokens": 22
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 55600,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 467,
+          "cache_read_input_tokens": 66217,
+          "cache_creation_input_tokens": 3918,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 3918
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 6,
+        "outputTokens": 666,
+        "cacheReadInputTokens": 143733,
+        "cacheCreationInputTokens": 55600,
+        "webSearchRequests": 0,
+        "costUSD": 0.24344529999999998,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 22,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 55600,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 4,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "acme-admin doesn't see `sso_logn` in prod because no feature with that name exists in the prod environment. The name is a typo, and the real flag is `sso_login`. I ran only the read-only trace, so I didn't change anything in Flagsmith.\n\nThe flag evaluates as off for acme-admin (`enabled=False`, `value=None`) because the lookup falls through to the environment default. The tool reported high confidence. I didn't run `sso_login` itself, so I haven't checked whether it's enabled for acme-admin in prod.\n\n**Fix:** Change the client or config reference from `sso_logn` to `sso_login`. Then check that flag with `flagsmith eval sso_login --identity acme-admin --trait plan=enterprise --test`.\n\nI didn't look at traits or segments. They don't matter until the flag name is right.\n\n{\"root_cause\":\"FLAG_NOT_FOUND\",\"feature\":\"sso_logn\",\"environment\":\"prod\",\"segment\":null,\"trait_key\":null,\"evidence\":\"why.py reports feature 'sso_logn' does not exist in environment 'prod'; evaluation falls to environment_default (enabled=False, value=None). Close match: sso_login.\",\"fix\":\"Correct the flag key in the caller/config from 'sso_logn' to 'sso_login', then verify with: flagsmith eval sso_login --identity acme-admin --trait plan=enterprise --test\"}",
+    "ttft_ms": 5499,
+    "type": "result",
+    "duration_ms": 22791,
+    "uuid": "79d670ef-1874-4914-88f8-59cc3f6df433",
+    "ttft_stream_ms": 5158,
+    "time_to_request_ms": 3517,
+    "first_content_frame_ms": 5159,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "model_usage_since_last_result": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 6,
+        "outputTokens": 666,
+        "cacheReadInputTokens": 143733,
+        "cacheCreationInputTokens": 55600,
+        "webSearchRequests": 0,
+        "costUSD": 0.24344529999999998,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 22,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 55600,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "credential_expires_at": "2026-12-13T02:10:50.418Z"
+  }
+}
