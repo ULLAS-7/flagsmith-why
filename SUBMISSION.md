@@ -2,7 +2,7 @@
 
 - **Repository:** `https://github.com/ULLAS-7/flagsmith-why`
 - **Install:** `npx skills add ULLAS-7/flagsmith-why`
-- **video:** `<paste link>` (voiced & captioned demo generated in [`demo/flagsmith-why-demo-voiced.mp4`](demo/flagsmith-why-demo-voiced.mp4))
+- **video:** https://github.com/ULLAS-7/flagsmith-why/blob/main/demo/flagsmith-why-demo-voiced.mp4
 
 ---
 
