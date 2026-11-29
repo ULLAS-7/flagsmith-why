@@ -151,7 +151,7 @@ Across all **32 clean trials** ([`20261126T210759Z`](bench/results/20261126T2107
 | Mean reported cost (USD) | **\$0.265** | \$0.291 |
 | Unapproved Flagsmith writes | **0** | 0 |
 
-- **Takeaway:** When both conditions share the 14-code vocabulary, both achieve `75.0%` root-cause and `81.25%` evidence accuracy, while `flagsmith-why` cuts **bytes returned to the model by 78.8%** (`1,880` vs `8,885` bytes), **tool calls by 41.1%**, **cache-read tokens by 37.5%**, and **output tokens by 24.8%**, and enforces SHA-256 plan-code + project-scope write gating. Full reproduction: `python bench/seed.py && python bench/run_bench.py --runs 1 --model sonnet --workers 1`.
+- **Takeaway:** When both conditions share the 14-code vocabulary, accuracy tied at `75.0%` (`12/16` vs `12/16`) and `81.25%` (`13/16` vs `13/16`) evidence accuracy, while `flagsmith-why` cut **bytes returned to the model by 78.8%** (`1,880` vs `8,885` bytes), **tool calls by 41.1%**, **cache-read tokens by 37.5%**, and **output tokens by 24.8%**, and enforces SHA-256 plan-code + project-scope write gating. Token totals sum `claude -p --output-format json` `usage` fields `input_tokens + output_tokens + cache_creation_input_tokens + cache_read_input_tokens` (each also reported separately above). All 8 individual trial failures are listed in [`docs/benchmark.md`](docs/benchmark.md). Full reproduction: `python bench/seed.py && python bench/run_bench.py --runs 1 --model sonnet --workers 1`.
 
 ---
 

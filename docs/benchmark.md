@@ -10,7 +10,7 @@ Real measurements comparing Claude Code (`claude -p --model sonnet`) **with `fla
 - **Structured evidence grading:** [`bench/grade.py`](../bench/grade.py) checks `feature`, `environment`, `segment`, `trait_key`, and `evidence_concepts` with documented synonyms (`EVIDENCE_SYNONYMS`), identically for both conditions.
 - **Stream-JSON instrumentation:** Tool calls and bytes returned to the model are counted directly from `--output-format stream-json --verbose` `tool_use` and `tool_result` events.
 - **Mutation detection:** Normalized `flagsmith environment document` state for `dev` and `prod` (stripping volatile `identity_uuid` and sorting JSON keys) is SHA-256 hashed before and after every trial.
-- **Token reporting discipline:** Non-cached `input_tokens`, `output_tokens`, `cache_creation_tokens`, and `cache_read_tokens` are reported separately.
+- **Token reporting discipline:** Non-cached `input_tokens`, `output_tokens`, `cache_creation_tokens` (`cache_creation_input_tokens`), and `cache_read_tokens` (`cache_read_input_tokens`) from `claude -p` JSON `usage` are reported separately. Where a combined token total is shown (e.g., `T02` in the demo), it explicitly sums `input_tokens + output_tokens + cache_creation_input_tokens + cache_read_input_tokens`. No statistical significance claims are made.
 
 ## 2. Overall Results (`20261126T210759Z`, 32 Clean Trials)
 
